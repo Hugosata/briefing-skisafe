@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7261e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skisafe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Briefing Skisafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f7,#0e1217);--card:light-dark(#fff,#191f27);--ink:light-dark(#12161c,#eef1f4);--mute:light-dark(#5a6472,#9ba6b4);--line:light-dark(#dde2e8,#2a323d);--red:#d7261e;--blue:light-dark(#1d5bbd,#62a0ff);--green:light-dark(#1f7d47,#4cc27f);--amber:light-dark(#e79a1c,#f0a53a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.out{padding-bottom:0}body.out nav{display:none}
+header{background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
+header svg{width:34px;height:34px;flex:none}
+h1{font:700 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
+header small{display:block;opacity:.88;font-size:13px}
+#lo{margin-left:auto;background:#0003;border:0;color:#fff;font-size:13px;min-height:36px;display:none}
+main{max-width:760px;margin:0 auto;padding:16px}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 10px;text-wrap:balance}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;color:inherit;text-decoration:none}
+.k{font-size:13px;color:var(--mute);font-weight:600}
+.big{font:700 clamp(32px,9vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:4px 0;text-transform:capitalize}
+.next{border-left:6px solid var(--red)}
+.m{font-size:14px;color:var(--mute)}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.stat b{font:700 40px/1 "Barlow Condensed",sans-serif;display:block}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+.p{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
+.wa{background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}
+.danger{color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{border-radius:22px;white-space:nowrap;flex:none}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.act:last-child{border:0}
+.act>div{flex:1;cursor:pointer}
+.ck{width:44px;height:44px;border-radius:50%;border:2px solid var(--mute);flex:none;padding:0;background:none}
+.ck.done{background:var(--green);border-color:var(--green);color:#fff}.ck svg{width:22px;height:22px}
+.t{font-weight:600}.isdone .t{text-decoration:line-through;color:var(--mute)}
+.late{color:var(--red)!important;font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:22px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:13px;color:var(--mute);text-decoration:none;min-height:56px}
+nav a.on{color:var(--red);font-weight:700}nav svg{width:24px;height:24px}
+.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));height:56px;border-radius:28px;padding:0 22px;font:700 19px "Barlow Condensed",sans-serif;box-shadow:0 6px 18px #0004;z-index:4}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:88px;resize:vertical}
+.code{font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:8px;text-align:center}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.row>*{flex:1 1 140px}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+.sheet h2{margin-top:0}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.mini{border:1px dashed var(--line);border-radius:10px;padding:8px 10px 10px;margin-top:8px}
+.txt{white-space:pre-wrap;margin:2px 0 10px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.banner{background:var(--amber);color:#111;padding:10px 16px;font-size:14px;display:none}.banner.on{display:block}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:10;max-width:90vw}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--line);margin-left:6px;white-space:nowrap}
+.tag.x{background:var(--red);color:#fff}
+.ai{background:var(--blue);color:#fff}
+.rl{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.rl:last-child{border:0}
+.rl .d{font:700 20px/1 "Barlow Condensed",sans-serif;width:64px;text-align:center;flex:none;text-transform:capitalize}
+.rl.off{opacity:.55}.rl.off .d{text-decoration:line-through}
+.gnav{display:flex;gap:8px;margin-bottom:10px}.gnav button{flex:1}
+.gw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.gr{display:flex;border-bottom:1px solid var(--line);min-height:38px;min-width:max-content}.gr:last-child{border:0}
+.gl{position:sticky;left:0;width:92px;flex:none;background:var(--card);padding:6px 8px;font-size:12.5px;line-height:1.2;font-weight:700;z-index:3;border-right:1px solid var(--line);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-self:stretch}
+.gt{position:relative;flex:none}
+.wk{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:12px;padding:10px 4px;color:var(--mute);white-space:nowrap}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2}
+.mk{position:absolute;cursor:pointer;border:0;padding:0;min-height:0}
+.dia{top:10px;width:16px;height:16px;transform:rotate(45deg) scale(.8);background:var(--blue);border-radius:3px}
+.dia.x{background:var(--mute);opacity:.45}
+.bar{top:7px;height:24px;border-radius:6px;background:var(--amber);color:#111;font-size:12px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
+.dot{top:13px;width:12px;height:12px;border-radius:50%;background:var(--blue)}.dot.l{background:var(--red)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:8px 2px 0}
+.leg i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.rec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
+.recbtn{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid light-dark(#f6d3d1,#4a1714);padding:0}
+.recbtn::after{content:"";display:block;width:34px;height:34px;border-radius:50%;background:#fff;margin:auto}
+.recbtn.on::after{border-radius:6px}
+.recbtn.on{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #d7261e33}}
+@media(prefers-reduced-motion:reduce){.sheet,.recbtn.on{animation:none}}
+.timer{font:700 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.inst h2{margin-top:4px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-of-type{border:0}
+.step .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:700 19px/34px "Barlow Condensed",sans-serif;text-align:center}
+.step p{margin:4px 0 0}
+.ico{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:700;font-size:15px;white-space:nowrap;vertical-align:middle}
+.ico svg{width:20px;height:20px;color:var(--blue)}
+.why{background:light-dark(#fdecea,#3a1513);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+.spin{width:28px;height:28px;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;margin:10px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body class="out">
+<header>
+<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#fff"/><path d="M13 6h8v7h7v8h-7v7h-8v-7H6v-8h7z" fill="#d7261e"/></svg>
+<div><h1>Briefing Skisafe</h1><small>Réunion pisteurs du jeudi</small></div><button id="lo">Déconnexion</button>
+</header>
+<div class="banner" id="banner"></div>
+<main id="main"><div class="spin"></div></main>
+<nav id="nav">
+<a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+<a href="#actions" data-v="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8M4 20h4"/></svg>Actions</a>
+<a href="#planning" data-v="planning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h6M10 17h7"/></svg>Planning</a>
+<a href="#cr" data-v="cr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Comptes rendus</a>
+</nav>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+{
+/* ====== CONFIGURATION : colle ici les 2 valeurs de ton projet Supabase (Project Settings > API) ====== */
+const SUPABASE_URL = 'https://tbaklpsxknogrjrhtbof.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_AHEZAqwicCrokwj8g8Z1KQ_qPE0hOdp';
+/* ===================================================================================================== */
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>new Date(s+'T12:00:00');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=iso(new Date());
+const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?pd(s).toLocaleDateString('fr-FR',o):'—';
+const LONG={weekday:'long',day:'numeric',month:'long'};
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+const S={actions:[],ev:[],reu:{},cr:[],filter:'todo',gOff:0,scrolled:false,user:null,rec:null,audio:null};
+const VIEWS=['accueil','actions','planning','cr'];
+const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
+
+/* ---------- Supabase ---------- */
+const configured=!SUPABASE_URL.includes('VOTRE-PROJET')&&!SUPABASE_ANON_KEY.includes('VOTRE_CLE');
+const sb=configured&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const chk=r=>{if(r.error)throw r.error;return r.data};
+let loadT;
+async function loadAll(){
+  try{
+    const [a,e,r,c]=await Promise.all(['actions','evenements','reunions','cr'].map(t=>sb.from(t).select('*')));
+    S.actions=chk(a).map(x=>({...x,crId:x.cr_id}));S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
+    banner('');render();
+  }catch(err){banner(/permission|policy|JWT/i.test(err?.message||'')?"Ton adresse n'est pas autorisée sur l'outil. Contacte le responsable.":'Données inaccessibles pour le moment. Vérifie ta connexion.')}
+}
+const reload=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,300)};
+let chan=null;
+function startSync(){
+  if(chan)return;
+  chan=sb.channel('briefing').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user)reload()});
+}
+async function w(fn,ok){
+  try{const r=await fn();const d=chk(r);ok&&toast(ok);reload();return d??true}
+  catch(e){toast(/network|fetch/i.test(e?.message||'')?'Pas de réseau, réessaie.':"Échec de l'enregistrement, réessaie.");return false}
+}
+const T=t=>sb.from(t);
+
+/* ---------- Logique ---------- */
+const isLate=a=>!a.fait&&a.ech&&a.ech<today;
+const byEch=(a,b)=>(a.ech||'9999').localeCompare(b.ech||'9999');
+function reunions(from,to){
+  const out=[];let d=pd(from);while(d.getDay()!==4)d=add(d,1);
+  for(;iso(d)<=to;d=add(d,7)){const k=iso(d),id='j-'+k,o=S.reu[id];
+    out.push({id,base:k,date:o?.date||k,heure:o?.heure||'',titre:o?.titre||'Réunion Skisafe',annulee:!!o?.annulee,moved:!!o?.date&&o.date!==k,extra:false})}
+  for(const [id,o] of Object.entries(S.reu))if(id.startsWith('x-')&&o.date>=from&&o.date<=to)out.push({id,date:o.date,heure:o.heure||'',titre:o.titre||'Réunion supplémentaire',extra:true,annulee:false});
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+const nextReu=()=>reunions(iso(add(new Date(),-7)),iso(add(new Date(),90))).find(r=>!r.annulee&&r.date>=today);
+const lastReu=()=>reunions(iso(add(new Date(),-21)),today).filter(r=>!r.annulee&&r.date<=today).pop();
+const crDate=()=>new Date().getDay()===4?today:(lastReu()?.date||today);
+const names=()=>[...new Set(S.actions.map(a=>a.resp).filter(Boolean))].sort();
+const dl=()=>`<datalist id="names">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+
+/* ---------- Installation obligatoire sur l'écran d'accueil (téléphones) ---------- */
+const UA=navigator.userAgent;
+const IOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ANDROID=/Android/i.test(UA);
+const MOBILE=IOS||ANDROID;
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const IN_APP=/WhatsApp|FBAN|FBAV|Instagram|Line\/|Snapchat|Messenger/i.test(UA)||(IOS&&!/Safari/i.test(UA))||(ANDROID&&/; wv\)/.test(UA));
+const GATED=()=>MOBILE&&!STANDALONE()&&!S.skipGate;
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(GATED())render()});
+addEventListener('appinstalled',()=>{S.installed=true;if(GATED())render()});
+const I={
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg>',
+ add:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+ hdots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+ app:'<svg viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#d7261e"/><path d="M13 6h8v7h7v8h-7v7h-8v-7H6v-8h7z" fill="#fff"/></svg>'};
+const step=(n,title,txt)=>`<div class="step"><div class="no">${n}</div><div><b>${title}</b><p>${txt}</p></div></div>`;
+function vInstall(){
+  const done=S.installed?`<div class="card next"><b>Installée !</b><p>Ferme cette page et ouvre l'icône <span class="ico">${I.app} Skisafe</span> sur ton écran d'accueil.</p></div>`:'';
+  const intro=`<div class="why"><b>Une seule installation, 1 minute.</b> L'outil s'utilise uniquement depuis son icône sur l'écran d'accueil : tu te connectes une fois, ensuite tu restes connecté et tu retrouves toujours tout.</div>`;
+  const deja=`<p class="m" style="margin-top:14px">Déjà installé ? Ferme cette page et ouvre l'icône <span class="ico">${I.app} Skisafe</span> sur ton écran d'accueil.</p>`;
+  let body;
+  if(IN_APP){
+    body=`<h2>D'abord, ouvre le lien dans ${IOS?'Safari':'Chrome'}</h2><div class="card">
+    ${IOS?step(1,'Sors de WhatsApp',`Touche <span class="ico">${I.compass} boussole</span> ou <span class="ico">${I.hdots}</span> puis <b>« Ouvrir dans Safari »</b>.`)
+         :step(1,'Sors de WhatsApp',`Touche <span class="ico">${I.dots}</span> en haut à droite, puis <b>« Ouvrir dans Chrome »</b>.`)}
+    ${step(2,'Ou copie le lien',`Puis colle-le dans la barre d'adresse de ${IOS?'Safari':'Chrome'}.<div class="row" style="margin-top:10px"><button data-a="copylink">Copier le lien</button></div>`)}
+    </div>`;
+  }else if(IOS){
+    body=`<h2>Ajoute l'outil à ton écran d'accueil</h2><div class="card">
+    ${step(1,'Touche le bouton Partager',`<span class="ico">${I.share} Partager</span> en bas de Safari (ou à droite de la barre d'adresse).`)}
+    ${step(2,'Choisis « Sur l\'écran d\'accueil »',`<span class="ico">${I.add} Sur l'écran d'accueil</span> : fais défiler la liste vers le bas si tu ne le vois pas.`)}
+    ${step(3,'Touche « Ajouter », puis ouvre l\'icône',`L'icône <span class="ico">${I.app} Skisafe</span> apparaît sur ton écran d'accueil. C'est là que tu te connectes.`)}
+    </div><p class="m">Tu ne vois pas « Sur l'écran d'accueil » ? Ouvre d'abord le lien dans <b>Safari</b>.</p>`;
+  }else{
+    body=`<h2>Installe l'outil sur ton téléphone</h2><div class="card">
+    ${installEvt?`<div class="row" style="margin:4px 0 12px"><button class="p" data-a="install">Installer l'appli</button></div><p class="m">Si le bouton ne fait rien :</p>`:''}
+    ${step(1,'Ouvre le menu de Chrome',`Touche <span class="ico">${I.dots}</span> en haut à droite.`)}
+    ${step(2,'« Installer l\'application »',`Ou <b>« Ajouter à l'écran d'accueil »</b> selon le téléphone, puis confirme.`)}
+    ${step(3,'Ouvre l\'icône',`L'icône <span class="ico">${I.app} Skisafe</span> apparaît avec tes applis. C'est là que tu te connectes.`)}
+    </div>`;
+  }
+  return done+intro+body+deja;
+}
+
+/* ---------- Vues ---------- */
+const rowAct=a=>`<div class="act ${a.fait?'isdone':''}"><button class="ck ${a.fait?'done':''}" data-a="tog" data-id="${esc(a.id)}" aria-label="${a.fait?'Remettre à faire':'Marquer comme fait'}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m ${isLate(a)?'late':''}">${esc(a.resp||'Sans responsable')} · ${a.ech?(isLate(a)?'en retard · ':'avant le ')+esc(fd(a.ech)):'sans échéance'}</div></div></div>`;
+
+function vLogin(step){
+  if(!configured)return `<div class="card"><h2>Configuration manquante</h2><p>Renseigne SUPABASE_URL et SUPABASE_ANON_KEY en haut du script (voir le guide d'installation).</p></div>`;
+  if(step==='code')return `<div class="card"><h2>Code reçu par mail</h2><p class="m">Un code à 6 chiffres vient d'être envoyé à <b>${esc(S.mail)}</b>. Pense à regarder les indésirables. Reviens ici pour le saisir, ne clique pas sur un lien dans le mail.</p>
+  <label for="cd">Code</label><input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+  <div class="row"><button class="p" data-a="verify">Valider</button></div><div class="row"><button data-a="relogin">Changer d'adresse</button></div></div>`;
+  return `<div class="card"><h2>Connexion</h2><p class="m">Entre ton adresse mail professionnelle. Tu reçois un code de connexion, à faire une seule fois sur ce téléphone.</p>
+  <label for="em">Adresse mail pro</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="prenom.nom@…">
+  <div class="row"><button class="p" data-a="sendcode">Recevoir mon code</button></div></div>`;
+}
+function vHome(){
+  const n=nextReu(),open=S.actions.filter(a=>!a.fait),late=open.filter(isLate),top=open.slice().sort(byEch).slice(0,5);
+  return `<div class="card next"><div class="k">Prochaine réunion</div><div class="big">${n?esc(fd(n.date,LONG)):'Aucune prévue'}</div><div class="m">${n?esc((n.heure?n.heure+' · ':'')+n.titre):''}</div>
+  <div class="row"><button class="p" data-a="rec">● Enregistrer la réunion</button><button data-a="newcr">CR à la main</button></div></div>
+  <div class="stat"><a class="card" href="#actions" data-f="late"><b class="${late.length?'late':''}">${late.length}</b>en retard</a><a class="card" href="#actions" data-f="todo"><b>${open.length}</b>à faire</a></div>
+  <h2>À traiter en priorité</h2><div class="card">${top.length?top.map(rowAct).join(''):'<div class="empty">Aucune action en attente.</div>'}</div>`;
+}
+function vActions(){
+  const F={todo:['À faire',a=>!a.fait],late:['En retard',isLate],done:['Faites',a=>a.fait],all:['Toutes',()=>true]};
+  const l=S.actions.filter(F[S.filter][1]).sort(S.filter==='done'?(a,b)=>(b.ech||'').localeCompare(a.ech||''):byEch);
+  return `<h2>Plan d'actions</h2><div class="chips">${Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${S.filter===k?'on':''}" data-a="filt" data-id="${k}">${t} (${S.actions.filter(f).length})</button>`).join('')}</div>
+  <div class="card">${l.length?l.map(rowAct).join(''):'<div class="empty">Rien ici.</div>'}</div>`;
+}
+function vPlanning(){
+  const DW=innerWidth<600?14:18,N=56;let st=pd(today);st=add(st,-((st.getDay()+6)%7)-7+S.gOff*28);
+  const s0=iso(st),e0=iso(add(st,N-1)),W=DW*N,x=s=>Math.round((pd(s)-st)/864e5)*DW;
+  let bg='',hd='';for(let i=0;i<N;i+=7){bg+=`<div class="wk" style="left:${i*DW}px"></div>`;hd+=`<div class="wk" style="left:${i*DW}px">${esc(fd(iso(add(st,i)),{day:'numeric',month:'short'}))}</div>`}
+  const tl=today>=s0&&today<=e0?`<div class="today" style="left:${x(today)+DW/2-1}px"></div>`:'';
+  const lane=(lab,inner,head)=>`<div class="gr"><div class="gl">${lab}</div><div class="gt" style="width:${W}px">${head?hd:bg}${tl}${inner}</div></div>`;
+  const dia=reunions(s0,e0).map(r=>`<button class="mk dia ${r.annulee?'x':''}" style="left:${x(r.date)}px" data-a="ereu" data-id="${esc(r.id)}" aria-label="${esc(r.titre+' '+fd(r.date))}"></button>`).join('');
+  const ev=S.ev.filter(e=>e.debut<=e0&&(e.fin||e.debut)>=s0).sort((a,b)=>a.debut.localeCompare(b.debut));
+  const evRows=ev.length?ev.map(e=>{const l=Math.max(0,x(e.debut)),r=Math.min(W,x(e.fin||e.debut)+DW);return lane(esc(e.titre),`<button class="mk bar" style="left:${l}px;width:${Math.max(r-l,DW)}px" data-a="eev" data-id="${esc(e.id)}" aria-label="${esc(e.titre)}">${r-l>=70?esc(e.titre):''}</button>`)}).join(''):lane('Événements','');
+  const dots=S.actions.filter(a=>!a.fait&&a.ech&&a.ech>=s0&&a.ech<=e0).map(a=>`<button class="mk dot ${isLate(a)?'l':''}" style="left:${x(a.ech)+3}px" data-a="eact" data-id="${esc(a.id)}" aria-label="${esc(a.titre)}"></button>`).join('');
+  const up=reunions(today,iso(add(new Date(),56))).slice(0,8);
+  return `<h2>Planning</h2>
+  <div class="row" style="margin:0 0 12px"><button data-a="newreu">+ Réunion</button><button data-a="newev">+ Événement</button></div>
+  <div class="gnav"><button data-a="gprev">‹ Avant</button><button data-a="gnow">Aujourd'hui</button><button data-a="gnext">Après ›</button></div>
+  <div class="gw" id="gw">${lane('Semaine','',true)}${lane('Réunions',dia)}${evRows}${lane('Échéances',dots)}</div>
+  <div class="leg"><span><i style="background:var(--blue);transform:rotate(45deg) scale(.8)"></i>Réunion</span><span><i style="background:var(--amber)"></i>Événement</span><span><i style="background:var(--blue);border-radius:50%"></i>Échéance</span><span><i style="background:var(--red);border-radius:50%"></i>En retard</span></div>
+  <h2>Prochaines réunions</h2><div class="card">${up.map(r=>`<div class="rl ${r.annulee?'off':''}" data-a="ereu" data-id="${esc(r.id)}"><div class="d">${esc(fd(r.date,{weekday:'short',day:'numeric'}))}</div><div><div class="t">${esc(r.titre)}${r.annulee?'<span class="tag x">annulée</span>':r.moved?'<span class="tag">déplacée</span>':r.extra?'<span class="tag">ajoutée</span>':''}</div><div class="m">${esc(fd(r.date,{month:'long'}))}${r.heure?' · '+esc(r.heure):''}</div></div></div>`).join('')||'<div class="empty">Aucune réunion.</div>'}</div>`;
+}
+function vCR(){
+  const l=S.cr.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<h2>Comptes rendus</h2><div class="row" style="margin:0 0 12px"><button class="p" data-a="rec">● Enregistrer la réunion</button></div>
+  ${l.length?l.map(c=>`<div class="card" data-a="vcr" data-id="${esc(c.id)}" style="cursor:pointer"><div class="t" style="text-transform:capitalize">${esc(fd(c.date,LONG))}${c.transcription?'<span class="tag ai">IA</span>':''}</div><div class="m">${esc((c.semaine||c.avenir||c.consignes||'').slice(0,110))}</div><div class="m">${S.actions.filter(a=>a.crId===c.id).length} action(s)</div></div>`).join(''):'<div class="card empty">Pas encore de compte rendu.</div>'}`;
+}
+function render(step){
+  if(GATED()){document.body.classList.add('out');$('#lo').style.display='none';$('#main').innerHTML=vInstall();return}
+  document.body.classList.toggle('out',!S.user);$('#lo').style.display=S.user?'inline-flex':'none';
+  if(!S.user){$('#main').innerHTML=vLogin(step);return}
+  const v=view(),gw=$('#gw'),sl=gw?gw.scrollLeft:null;
+  for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v);
+  const fab=v==='actions'?'<button class="fab p" data-a="newact">+ Action</button>':v==='cr'?'<button class="fab p" data-a="newcr">+ CR à la main</button>':'';
+  $('#main').innerHTML=({accueil:vHome,actions:vActions,planning:vPlanning,cr:vCR})[v]()+fab;
+  const g=$('#gw');if(g){if(!S.scrolled||sl===null){const t=g.querySelector('.today');g.scrollLeft=t?Math.max(0,t.offsetLeft-((new Date().getDay()+6)%7)*(innerWidth<600?14:18)-8):0;S.scrolled=true}else g.scrollLeft=sl}
+}
+
+/* ---------- Feuilles ---------- */
+const ov=$('#ov'),sh=$('#sheet');
+function open(html,bind){sh.innerHTML=html;ov.classList.add('on');bind&&bind()}
+const close=()=>{if(S.rec?.mr?.state==='recording'){toast("Arrête d'abord l'enregistrement.");return}ov.classList.remove('on');sh.innerHTML=''};
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)}
+function banner(m){const b=$('#banner');b.textContent=m||'';b.classList.toggle('on',!!m)}
+const val=id=>sh.querySelector('#'+id).value.trim();
+function confirmBtn(btn,label,fn){btn&&(btn.onclick=()=>{if(!btn.dataset.c){btn.dataset.c=1;btn.textContent=label;return}fn()})}
+
+function sheetAction(a){
+  open(`<h2>${a?'Action':'Nouvelle action'}</h2>
+  <label for="f-t">Quoi ?</label><textarea id="f-t" style="min-height:64px">${esc(a?.titre)}</textarea>
+  <div class="two"><div><label for="f-r">Qui ?</label><input id="f-r" list="names" value="${esc(a?.resp)}" autocomplete="off"></div>
+  <div><label for="f-e">Pour quand ?</label><input id="f-e" type="date" value="${esc(a?.ech)}"></div></div>${dl()}
+  <div class="row"><button class="p" id="sv">Enregistrer</button>${a?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    sh.querySelector('#sv').onclick=async()=>{const t=val('f-t');if(!t){toast("Décris l'action.");return}
+      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null};
+      if(await w(()=>a?T('actions').update(row).eq('id',a.id):T('actions').insert({...row,fait:false}),'Action enregistrée'))close()};
+    confirmBtn(sh.querySelector('#del'),'Confirmer la suppression',async()=>{if(await w(()=>T('actions').delete().eq('id',a.id),'Action supprimée'))close()});
+  });
+}
+function sheetReu(r){
+  open(`<h2>${r?'Réunion':'Réunion supplémentaire'}</h2>${r?.annulee?'<p class="late">Cette réunion est annulée.</p>':''}
+  <label for="f-t">Intitulé</label><input id="f-t" value="${esc(r?.titre||'Réunion Skisafe')}">
+  <div class="two"><div><label for="f-d">Date</label><input id="f-d" type="date" value="${esc(r?.date||today)}"></div><div><label for="f-h">Heure</label><input id="f-h" type="time" value="${esc(r?.heure)}"></div></div>
+  <div class="row"><button class="p" id="sv">${r?.annulee?'Rétablir':'Enregistrer'}</button>${r&&!r.annulee?`<button class="danger" id="del">${r.extra?'Supprimer':'Annuler cette réunion'}</button>`:''}${r&&!r.extra&&(r.moved||r.annulee)?'<button id="rs">Revenir au jeudi</button>':''}<button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    const id=r?r.id:'x-'+Date.now().toString(36);
+    sh.querySelector('#sv').onclick=async()=>{const d=val('f-d');if(!d){toast('Choisis une date.');return}
+      if(await w(()=>T('reunions').upsert({id,titre:val('f-t')||'Réunion Skisafe',date:d,heure:val('f-h'),annulee:false}),'Réunion enregistrée'))close()};
+    confirmBtn(sh.querySelector('#del'),'Confirmer',async()=>{if(await w(()=>r.extra?T('reunions').delete().eq('id',id):T('reunions').upsert({id,titre:r.titre,date:r.date,heure:r.heure,annulee:true}),r.extra?'Réunion supprimée':'Réunion annulée'))close()});
+    const rs=sh.querySelector('#rs');rs&&(rs.onclick=async()=>{if(await w(()=>T('reunions').delete().eq('id',id),'Réunion remise au jeudi'))close()});
+  });
+}
+function sheetEv(e){
+  open(`<h2>${e?'Événement':'Nouvel événement'}</h2>
+  <label for="f-t">Quoi ?</label><input id="f-t" value="${esc(e?.titre)}" placeholder="Ex. course, exercice DVA, PIDA…">
+  <div class="two"><div><label for="f-d">Début</label><input id="f-d" type="date" value="${esc(e?.debut||today)}"></div><div><label for="f-f">Fin</label><input id="f-f" type="date" value="${esc(e?.fin||e?.debut||today)}"></div></div>
+  <div class="row"><button class="p" id="sv">Enregistrer</button>${e?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    sh.querySelector('#sv').onclick=async()=>{const t=val('f-t'),d=val('f-d');let f=val('f-f')||d;if(!t||!d){toast('Titre et date obligatoires.');return}if(f<d)f=d;
+      const row={titre:t,debut:d,fin:f};if(await w(()=>e?T('evenements').update(row).eq('id',e.id):T('evenements').insert(row),'Événement enregistré'))close()};
+    confirmBtn(sh.querySelector('#del'),'Confirmer',async()=>{if(await w(()=>T('evenements').delete().eq('id',e.id),'Événement supprimé'))close()});
+  });
+}
+function crText(c){
+  const acts=S.actions.filter(a=>a.crId===c.id);
+  let t=`*Réunion Skisafe – ${fd(c.date,LONG)}*\n`;if(c.presents)t+=`Présents : ${c.presents}\n`;
+  for(const [k,l] of [['semaine','Semaine écoulée'],['avenir','À venir'],['consignes','Consignes / divers']])if(c[k])t+=`\n*${l}*\n${c[k]}\n`;
+  if(acts.length)t+='\n*Actions*\n'+acts.map(a=>`• ${a.titre} → ${a.resp||'à désigner'}${a.ech?' (avant le '+fd(a.ech,{day:'numeric',month:'short'})+')':''}`).join('\n');
+  return t.trim();
+}
+function sheetViewCR(c){
+  const acts=S.actions.filter(a=>a.crId===c.id),t=crText(c);
+  const sec=(l,v)=>v?`<div class="k">${l}</div><p class="txt">${esc(v)}</p>`:'';
+  open(`<h2 style="text-transform:capitalize">${esc(fd(c.date,LONG))}</h2>${sec('Présents',c.presents)}${sec('Semaine écoulée',c.semaine)}${sec('À venir',c.avenir)}${sec('Consignes / divers',c.consignes)}
+  ${acts.length?'<div class="k">Actions décidées</div>'+acts.map(rowAct).join(''):''}
+  ${c.transcription?`<details><summary>Transcription brute</summary><p class="txt m">${esc(c.transcription)}</p></details>`:''}
+  <div class="row"><a class="btn wa" href="https://wa.me/?text=${esc(encodeURIComponent(t))}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button id="cp">Copier le texte</button></div>
+  <div class="row"><button id="ed">Modifier</button><button class="danger" id="del">Supprimer</button><button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    sh.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Texte copié')}catch{toast('Copie impossible, utilise le bouton WhatsApp')}};
+    sh.querySelector('#ed').onclick=()=>sheetCR(c);
+    confirmBtn(sh.querySelector('#del'),'Confirmer (les actions restent)',async()=>{if(await w(()=>T('cr').delete().eq('id',c.id),'Compte rendu supprimé'))close()});
+  });
+}
+const mini=(x={})=>`<div class="mini"><input class="na-t" placeholder="Action à mener" value="${esc(x.titre)}"><div class="two" style="margin-top:6px"><input class="na-r" list="names" placeholder="Qui ?" autocomplete="off" value="${esc(x.resp)}"><input class="na-e" type="date" aria-label="Échéance" value="${esc(x.ech)}"></div></div>`;
+function sheetCR(c,pre){
+  const src=c||pre||{};
+  const acts=pre?.actions?.length?pre.actions:[{}];
+  open(`<h2>${c?'Modifier le compte rendu':pre?'Compte rendu proposé par l\'IA':'Compte rendu'}</h2>${pre?'<p class="m">Relis et corrige avant d\'enregistrer.</p>':''}
+  <div class="two"><div><label for="f-d">Réunion du</label><input id="f-d" type="date" value="${esc(src.date||crDate())}"></div><div><label for="f-p">Présents</label><input id="f-p" value="${esc(src.presents)}" placeholder="Noms"></div></div>
+  <label for="f-s">Ce qui s'est passé cette semaine</label><textarea id="f-s" placeholder="Interventions, incidents, fermetures de pistes…">${esc(src.semaine)}</textarea>
+  <label for="f-a">Événements à venir</label><textarea id="f-a" placeholder="Courses, exercices, renforts…">${esc(src.avenir)}</textarea>
+  <label for="f-c">Consignes / divers</label><textarea id="f-c" style="min-height:64px">${esc(src.consignes)}</textarea>
+  <label>${c?'Ajouter des actions':'Actions décidées'}</label><div id="nas">${(c?[{}]:acts).map(mini).join('')}</div><button id="na" style="margin-top:8px;width:100%">+ Une autre action</button>${dl()}
+  <div class="row"><button class="p" id="sv">Enregistrer</button><button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    sh.querySelector('#na').onclick=()=>sh.querySelector('#nas').insertAdjacentHTML('beforeend',mini());
+    sh.querySelector('#sv').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;
+      const row={date:val('f-d')||today,presents:val('f-p'),semaine:val('f-s'),avenir:val('f-a'),consignes:val('f-c')};
+      if(pre?.transcription)row.transcription=pre.transcription;
+      const na=[...sh.querySelectorAll('.mini')].map(m=>({titre:m.querySelector('.na-t').value.trim(),resp:m.querySelector('.na-r').value.trim()||null,ech:m.querySelector('.na-e').value||null})).filter(x=>x.titre);
+      b.disabled=true;
+      const saved=await w(()=>c?T('cr').update(row).eq('id',c.id).select().single():T('cr').insert(row).select().single());
+      if(saved&&na.length)await w(()=>T('actions').insert(na.map(x=>({...x,fait:false,cr_id:saved.id}))));
+      b.disabled=false;
+      if(saved){S.audio=null;toast('Compte rendu enregistré');sheetViewCR({...saved})}};
+  });
+}
+
+/* ---------- Enregistrement vocal → CR IA ---------- */
+const MAX_MIN=40;
+function sheetRec(){
+  open(`<h2>Enregistrer la réunion</h2>
+  <p class="m">Pose le téléphone au milieu, écran allumé, et ne change pas d'appli pendant l'enregistrement. À la fin, l'IA rédige le compte rendu, que vous relisez avant de l'enregistrer. L'audio n'est pas conservé.</p>
+  <div class="rec"><button class="recbtn" id="rb" aria-label="Démarrer l'enregistrement"></button><div class="timer" id="tm">00:00</div><div class="m" id="rs">${S.audio?'Un enregistrement est prêt.':'Appuie pour démarrer'}</div></div>
+  <div class="row"><button class="p" id="go" ${S.audio?'':'disabled'}>Générer le compte rendu</button></div>
+  <div id="sv-audio"></div>
+  <label for="up">Ou importer un fichier audio (mémo vocal du téléphone…)</label><input id="up" type="file" accept="audio/*">
+  <div class="row"><button id="cx">Fermer</button></div>`,()=>{
+    const rb=sh.querySelector('#rb'),tm=sh.querySelector('#tm'),rs=sh.querySelector('#rs'),go=sh.querySelector('#go');
+    sh.querySelector('#cx').onclick=close;
+    rb.onclick=()=>S.rec?.mr?.state==='recording'?stopRec():startRec(rb,tm,rs,go);
+    go.onclick=()=>generer(go,rs);
+    sh.querySelector('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;
+      if(f.size>24*1024*1024){toast('Fichier trop lourd (24 Mo max).');return}
+      S.audio={blob:f,name:f.name||'reunion.m4a'};rs.textContent='Fichier prêt : '+f.name;go.disabled=false};
+    showSave();
+  });
+}
+function showSave(){
+  const box=sh.querySelector('#sv-audio');if(!box)return;
+  if(!S.audio||!(S.audio.blob instanceof Blob)){box.innerHTML='';return}
+  const u=URL.createObjectURL(S.audio.blob);
+  box.innerHTML=`<p class="m" style="text-align:center"><a href="${u}" download="${esc(S.audio.name)}">Sauvegarder l'audio sur le téléphone</a> (sécurité si la génération échoue)</p>`;
+}
+async function startRec(rb,tm,rs,go){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Enregistrement impossible sur ce navigateur : importe un mémo vocal.');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch{toast('Micro refusé : autorise le micro dans les réglages du navigateur.');return}
+  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+  const chunks=[],t0=Date.now();
+  let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch{}
+  S.rec={mr,stream,wl};
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=()=>{clearInterval(S.rec.iv);stream.getTracks().forEach(t=>t.stop());try{S.rec.wl?.release()}catch{}
+    const type=mr.mimeType||mime||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    S.audio={blob:new Blob(chunks,{type}),name:`reunion-${today}.${ext}`};
+    rb.classList.remove('on');rb.setAttribute('aria-label',"Recommencer l'enregistrement");
+    rs.textContent=`Enregistrement terminé (${Math.round(S.audio.blob.size/1024/1024*10)/10} Mo)`;go.disabled=false;S.rec=null;showSave()};
+  mr.start(10000);
+  rb.classList.add('on');rb.setAttribute('aria-label',"Arrêter l'enregistrement");rs.textContent='Enregistrement en cours… appuie pour arrêter';go.disabled=true;
+  S.rec.iv=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tm.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;if(s>=MAX_MIN*60){stopRec();toast(`Arrêt automatique à ${MAX_MIN} min.`)}},500);
+}
+function stopRec(){if(S.rec?.mr?.state==='recording')S.rec.mr.stop()}
+addEventListener('beforeunload',e=>{if(S.rec?.mr?.state==='recording'){e.preventDefault();e.returnValue=''}});
+async function generer(go,rs){
+  if(!S.audio)return;go.disabled=true;
+  rs.innerHTML='<div class="spin"></div>Transcription puis rédaction… compter 1 à 3 minutes. Garde l\'appli ouverte.';
+  const fd=new FormData();fd.append('audio',S.audio.blob,S.audio.name);fd.append('date',crDate());fd.append('noms',JSON.stringify(names()));
+  try{
+    const {data,error}=await sb.functions.invoke('compte-rendu',{body:fd});
+    if(error){let m='';try{m=(await error.context?.json())?.error}catch{}throw new Error(m||error.message)}
+    if(!data?.cr)throw new Error('Réponse vide');
+    sheetCR(null,{...data.cr,date:data.cr.date||crDate(),transcription:data.transcription});
+  }catch(e){go.disabled=false;rs.textContent='Échec : '+(e.message||'erreur inconnue')+'. Réessaie, ou sauvegarde l\'audio.';showSave()}
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-f]');if(f)S.filter=f.dataset.f;
+  const el=e.target.closest('[data-a]');if(!el)return;const id=el.dataset.id,a=el.dataset.a;
+  if(a==='install'){if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')S.installed=true;render()}return}
+  if(a==='copylink'){try{await navigator.clipboard.writeText(location.origin+location.pathname);toast('Lien copié : colle-le dans '+(IOS?'Safari':'Chrome'))}catch{toast('Appuie longuement sur le lien dans WhatsApp pour le copier')}return}
+  if(a==='sendcode'){const em=$('#em').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){toast('Adresse mail invalide.');return}
+    el.disabled=true;const {error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});el.disabled=false;
+    if(error){toast(/signup|not allowed|not found/i.test(error.message)?"Cette adresse n'est pas autorisée. Contacte le responsable.":/rate|seconds/i.test(error.message)?'Trop de demandes, patiente une minute.':'Envoi impossible, réessaie.');return}
+    S.mail=em;render('code');setTimeout(()=>$('#cd')?.focus(),50)}
+  else if(a==='verify'){const tk=$('#cd').value.replace(/\D/g,'');if(tk.length<6){toast('Entre le code reçu.');return}
+    el.disabled=true;const {error}=await sb.auth.verifyOtp({email:S.mail,token:tk,type:'email'});el.disabled=false;if(error)toast('Code incorrect ou expiré.')}
+  else if(a==='relogin')render();
+  else if(a==='tog'){const x=S.actions.find(y=>y.id===id);if(x){x.fait=!x.fait;render();await w(()=>T('actions').update({fait:x.fait}).eq('id',id),x.fait?'Action faite':'Remise à faire')}}
+  else if(a==='eact'){const x=S.actions.find(y=>y.id===id);x&&sheetAction(x)}
+  else if(a==='newact')sheetAction();
+  else if(a==='filt'){S.filter=id;render()}
+  else if(a==='newcr')sheetCR();
+  else if(a==='rec')sheetRec();
+  else if(a==='vcr'){const c=S.cr.find(y=>y.id===id);c&&sheetViewCR(c)}
+  else if(a==='ereu'){const r=reunions(iso(add(new Date(),-400)),iso(add(new Date(),400))).find(y=>y.id===id);r&&sheetReu(r)}
+  else if(a==='newreu')sheetReu();
+  else if(a==='eev'){const x=S.ev.find(y=>y.id===id);x&&sheetEv(x)}
+  else if(a==='newev')sheetEv();
+  else if(a==='gprev'||a==='gnext'||a==='gnow'){S.gOff=a==='gnow'?0:S.gOff+(a==='gnext'?1:-1);S.scrolled=false;render()}
+});
+$('#lo').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
+addEventListener('hashchange',()=>{if(ov.classList.contains('on'))close();S.scrolled=false;render();scrollTo(0,0)});
+
+/* ---------- Démarrage ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>render());
+if(!sb){render()}else{
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const was=!!S.user;S.user=session?.user||null;
+    if(S.user&&!was){render();setTimeout(()=>{loadAll();startSync()},0)}else if(!S.user)render();
+  });
+  sb.auth.getSession().then(({data})=>{if(!data.session)render()});
+}
+}
+</script>
+</body></html>
