@@ -20,8 +20,9 @@ body.out{padding-bottom:0}body.out nav{display:none}
 header{background:var(--red);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:12px}
 header svg{width:34px;height:34px;flex:none}
 h1{font:700 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
-header small{display:block;opacity:.88;font-size:13px}
-#lo{margin-left:auto;background:#0003;border:0;color:#fff;font-size:13px;min-height:36px;display:none}
+header small{display:block;opacity:.88;font-size:13px;white-space:nowrap}
+.hb{margin-left:auto;display:flex;gap:6px;flex:none}
+#lo,#adm{background:#0003;border:0;color:#fff;width:44px;height:44px;padding:0;display:none}#lo svg,#adm svg{width:22px;height:22px}
 main{max-width:760px;margin:0 auto;padding:16px}
 h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 10px;text-wrap:balance}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;color:inherit;text-decoration:none}
@@ -71,20 +72,28 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .rl{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.rl:last-child{border:0}
 .rl .d{font:700 20px/1 "Barlow Condensed",sans-serif;width:64px;text-align:center;flex:none;text-transform:capitalize}
 .rl.off{opacity:.55}.rl.off .d{text-decoration:line-through}
-.gnav{display:flex;gap:8px;margin-bottom:10px}.gnav button{flex:1}
-.gw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.gr{display:flex;border-bottom:1px solid var(--line);min-height:38px;min-width:max-content}.gr:last-child{border:0}
-.gl{position:sticky;left:0;width:92px;flex:none;background:var(--card);padding:6px 8px;font-size:12.5px;line-height:1.2;font-weight:700;z-index:3;border-right:1px solid var(--line);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-self:stretch}
-.gt{position:relative;flex:none}
-.wk{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);font-size:12px;padding:10px 4px;color:var(--mute);white-space:nowrap}
-.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2}
-.mk{position:absolute;cursor:pointer;border:0;padding:0;min-height:0}
-.dia{top:10px;width:16px;height:16px;transform:rotate(45deg) scale(.8);background:var(--blue);border-radius:3px}
-.dia.x{background:var(--mute);opacity:.45}
-.bar{top:7px;height:24px;border-radius:6px;background:var(--amber);color:#111;font-size:12px;font-weight:600;padding:0 6px;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
-.dot{top:13px;width:12px;height:12px;border-radius:50%;background:var(--blue)}.dot.l{background:var(--red)}
-.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:8px 2px 0}
-.leg i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.wnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wnav button{width:48px;flex:none;font-size:22px;padding:0}
+.wl{flex:1;text-align:center;line-height:1.2}.wl b{display:block;font:700 22px "Barlow Condensed",sans-serif}.wl span{font-size:14px;color:var(--mute)}
+.wsum{font-size:14px;color:var(--mute);text-align:center;margin:-2px 0 12px}.wsum a{color:var(--red);font-weight:700;white-space:nowrap}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.day.td{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.day.vide{padding:8px 12px;background:transparent}
+.dh{display:flex;align-items:baseline;gap:8px}.dh b{font:700 19px "Barlow Condensed",sans-serif;text-transform:capitalize}.dh span{color:var(--mute);font-size:14px}
+.day.vide .dh b{font-size:16px;color:var(--mute)}
+.it{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;text-align:left;color:var(--ink);margin-top:8px;border-radius:10px;padding:8px 10px;min-height:44px;font-weight:600;border:1px solid transparent}
+.it small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.it .sym{flex:none;width:14px;height:14px}
+.it.reu{background:light-dark(#e8f0fc,#16243a)}.it.reu .sym{background:var(--blue);transform:rotate(45deg) scale(.85);border-radius:2px}
+.it.reu.x{opacity:.55;text-decoration:line-through}
+.it.ev{background:light-dark(#fdf1dc,#3a2a10)}.it.ev .sym{background:var(--amber);border-radius:3px}
+.it.ech{background:var(--bg)}.it.ech .sym{background:var(--blue);border-radius:50%;width:12px;height:12px}
+.it.ech.l .sym{background:var(--red)}.it.ech.l small{color:var(--red);font-weight:700}
+.wk{touch-action:pan-y}
+.mb{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.mb:last-child{border:0}
+.mb .av{width:38px;height:38px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;flex:none;text-transform:uppercase}
+.mb>div{flex:1}.mb .m{overflow-wrap:anywhere}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;cursor:pointer}.chk input{width:24px;height:24px;min-height:0;flex:none}
 .rec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
 .recbtn{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid light-dark(#f6d3d1,#4a1714);padding:0}
 .recbtn::after{content:"";display:block;width:34px;height:34px;border-radius:50%;background:#fff;margin:auto}
@@ -107,7 +116,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </head><body class="out">
 <header>
 <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#fff"/><path d="M13 6h8v7h7v8h-7v7h-8v-7H6v-8h7z" fill="#d7261e"/></svg>
-<div><h1>Briefing Skisafe</h1><small>Réunion pisteurs du jeudi</small></div><button id="lo">Déconnexion</button>
+<div><h1>Briefing Skisafe</h1><small>Réunion pisteurs du jeudi</small></div><div class="hb"><button id="adm" aria-label="Équipe et accès" title="Équipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg></button><button id="lo" aria-label="Déconnexion" title="Déconnexion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg></button></div>
 </header>
 <div class="banner" id="banner"></div>
 <main id="main"><div class="spin"></div></main>
@@ -136,9 +145,9 @@ const today=iso(new Date());
 const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?pd(s).toLocaleDateString('fr-FR',o):'—';
 const LONG={weekday:'long',day:'numeric',month:'long'};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
-const S={actions:[],ev:[],reu:{},cr:[],filter:'todo',gOff:0,scrolled:false,user:null,rec:null,audio:null};
-const VIEWS=['accueil','actions','planning','cr'];
-const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'accueil';
+const S={actions:[],ev:[],reu:{},cr:[],membres:[],admin:false,filter:'todo',wOff:0,scrolled:false,user:null,rec:null,audio:null};
+const VIEWS=['accueil','actions','planning','cr','equipe'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)&&(h!=='equipe'||S.admin)?h:'accueil'};
 
 /* ---------- Supabase ---------- */
 const configured=!SUPABASE_URL.includes('VOTRE-PROJET')&&!SUPABASE_ANON_KEY.includes('VOTRE_CLE');
@@ -149,6 +158,8 @@ async function loadAll(){
   try{
     const [a,e,r,c]=await Promise.all(['actions','evenements','reunions','cr'].map(t=>sb.from(t).select('*')));
     S.actions=chk(a).map(x=>({...x,crId:x.cr_id}));S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
+    const [m,ad]=await Promise.all([sb.from('membres').select('*'),sb.rpc('is_admin')]);
+    S.membres=m.error?[]:m.data;S.admin=!ad.error&&ad.data===true;
     banner('');render();
   }catch(err){banner(/permission|policy|JWT/i.test(err?.message||'')?"Ton adresse n'est pas autorisée sur l'outil. Contacte le responsable.":'Données inaccessibles pour le moment. Vérifie ta connexion.')}
 }
@@ -178,7 +189,7 @@ function reunions(from,to){
 const nextReu=()=>reunions(iso(add(new Date(),-7)),iso(add(new Date(),90))).find(r=>!r.annulee&&r.date>=today);
 const lastReu=()=>reunions(iso(add(new Date(),-21)),today).filter(r=>!r.annulee&&r.date<=today).pop();
 const crDate=()=>new Date().getDay()===4?today:(lastReu()?.date||today);
-const names=()=>[...new Set(S.actions.map(a=>a.resp).filter(Boolean))].sort();
+const names=()=>[...new Set([...S.membres.map(m=>m.nom),...S.actions.map(a=>a.resp)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
 const dl=()=>`<datalist id="names">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 
 /* ---------- Installation obligatoire sur l'écran d'accueil (téléphones) ---------- */
@@ -253,23 +264,38 @@ function vActions(){
   return `<h2>Plan d'actions</h2><div class="chips">${Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${S.filter===k?'on':''}" data-a="filt" data-id="${k}">${t} (${S.actions.filter(f).length})</button>`).join('')}</div>
   <div class="card">${l.length?l.map(rowAct).join(''):'<div class="empty">Rien ici.</div>'}</div>`;
 }
+const weekStart=off=>{const d=pd(today);return add(d,-((d.getDay()+6)%7)+off*7)};
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+const defDate=()=>S.wOff>0?iso(weekStart(S.wOff)):today;
+const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
 function vPlanning(){
-  const DW=innerWidth<600?14:18,N=56;let st=pd(today);st=add(st,-((st.getDay()+6)%7)-7+S.gOff*28);
-  const s0=iso(st),e0=iso(add(st,N-1)),W=DW*N,x=s=>Math.round((pd(s)-st)/864e5)*DW;
-  let bg='',hd='';for(let i=0;i<N;i+=7){bg+=`<div class="wk" style="left:${i*DW}px"></div>`;hd+=`<div class="wk" style="left:${i*DW}px">${esc(fd(iso(add(st,i)),{day:'numeric',month:'short'}))}</div>`}
-  const tl=today>=s0&&today<=e0?`<div class="today" style="left:${x(today)+DW/2-1}px"></div>`:'';
-  const lane=(lab,inner,head)=>`<div class="gr"><div class="gl">${lab}</div><div class="gt" style="width:${W}px">${head?hd:bg}${tl}${inner}</div></div>`;
-  const dia=reunions(s0,e0).map(r=>`<button class="mk dia ${r.annulee?'x':''}" style="left:${x(r.date)}px" data-a="ereu" data-id="${esc(r.id)}" aria-label="${esc(r.titre+' '+fd(r.date))}"></button>`).join('');
-  const ev=S.ev.filter(e=>e.debut<=e0&&(e.fin||e.debut)>=s0).sort((a,b)=>a.debut.localeCompare(b.debut));
-  const evRows=ev.length?ev.map(e=>{const l=Math.max(0,x(e.debut)),r=Math.min(W,x(e.fin||e.debut)+DW);return lane(esc(e.titre),`<button class="mk bar" style="left:${l}px;width:${Math.max(r-l,DW)}px" data-a="eev" data-id="${esc(e.id)}" aria-label="${esc(e.titre)}">${r-l>=70?esc(e.titre):''}</button>`)}).join(''):lane('Événements','');
-  const dots=S.actions.filter(a=>!a.fait&&a.ech&&a.ech>=s0&&a.ech<=e0).map(a=>`<button class="mk dot ${isLate(a)?'l':''}" style="left:${x(a.ech)+3}px" data-a="eact" data-id="${esc(a.id)}" aria-label="${esc(a.titre)}"></button>`).join('');
-  const up=reunions(today,iso(add(new Date(),56))).slice(0,8);
+  const st=weekStart(S.wOff),s0=iso(st),e0=iso(add(st,6));
+  const R=reunions(s0,e0),EV=S.ev.filter(e=>e.debut<=e0&&(e.fin||e.debut)>=s0),AC=S.actions.filter(a=>!a.fait&&a.ech&&a.ech>=s0&&a.ech<=e0);
+  const days=[...Array(7)].map((_,i)=>iso(add(st,i)));
+  const dayHtml=d=>{
+    const its=[];
+    R.filter(r=>r.date===d).forEach(r=>its.push(`<button class="it reu ${r.annulee?'x':''}" data-a="ereu" data-id="${esc(r.id)}"><span class="sym"></span><span>${esc(r.titre)}${r.annulee?' (annulée)':''}<small>Réunion${r.heure?' · '+esc(r.heure):''}${r.moved?' · déplacée':''}</small></span></button>`));
+    EV.filter(e=>e.debut<=d&&(e.fin||e.debut)>=d).forEach(e=>{const f=e.fin||e.debut,n=Math.round((pd(f)-pd(e.debut))/864e5)+1,k=Math.round((pd(d)-pd(e.debut))/864e5)+1;
+      its.push(`<button class="it ev" data-a="eev" data-id="${esc(e.id)}"><span class="sym"></span><span>${esc(e.titre)}<small>Événement${n>1?` · jour ${k}/${n} (${esc(fd(e.debut,{day:'numeric',month:'short'}))} → ${esc(fd(f,{day:'numeric',month:'short'}))})`:''}</small></span></button>`)});
+    AC.filter(a=>a.ech===d).forEach(a=>its.push(`<button class="it ech ${isLate(a)?'l':''}" data-a="eact" data-id="${esc(a.id)}"><span class="sym"></span><span>${esc(a.titre)}<small>Échéance · ${esc(a.resp||'sans responsable')}${isLate(a)?' · en retard':''}</small></span></button>`));
+    const td=d===today;
+    return `<div class="day ${td?'td':''} ${its.length?'':'vide'}"><div class="dh"><b>${esc(fd(d,{weekday:'long'}))}</b><span>${esc(fd(d,{day:'numeric',month:'long'}))}</span>${td?'<span class="tag x">Aujourd\'hui</span>':''}${its.length?'':'<span style="margin-left:auto">—</span>'}</div>${its.join('')}</div>`};
+  const nr=R.filter(r=>!r.annulee).length;
+  const sum=nr+EV.length+AC.length?[nr?plural(nr,'réunion'):'',EV.length?plural(EV.length,'événement'):'',AC.length?plural(AC.length,'échéance'):''].filter(Boolean).join(' · '):'Rien de prévu cette semaine';
+  const lbl=S.wOff===0?'Cette semaine':S.wOff===1?'Semaine prochaine':S.wOff===-1?'Semaine dernière':'Semaine '+isoWeek(st);
+  const nextEv=S.ev.filter(e=>(e.fin||e.debut)>e0).sort((a,b)=>a.debut.localeCompare(b.debut)).slice(0,4);
   return `<h2>Planning</h2>
   <div class="row" style="margin:0 0 12px"><button data-a="newreu">+ Réunion</button><button data-a="newev">+ Événement</button></div>
-  <div class="gnav"><button data-a="gprev">‹ Avant</button><button data-a="gnow">Aujourd'hui</button><button data-a="gnext">Après ›</button></div>
-  <div class="gw" id="gw">${lane('Semaine','',true)}${lane('Réunions',dia)}${evRows}${lane('Échéances',dots)}</div>
-  <div class="leg"><span><i style="background:var(--blue);transform:rotate(45deg) scale(.8)"></i>Réunion</span><span><i style="background:var(--amber)"></i>Événement</span><span><i style="background:var(--blue);border-radius:50%"></i>Échéance</span><span><i style="background:var(--red);border-radius:50%"></i>En retard</span></div>
-  <h2>Prochaines réunions</h2><div class="card">${up.map(r=>`<div class="rl ${r.annulee?'off':''}" data-a="ereu" data-id="${esc(r.id)}"><div class="d">${esc(fd(r.date,{weekday:'short',day:'numeric'}))}</div><div><div class="t">${esc(r.titre)}${r.annulee?'<span class="tag x">annulée</span>':r.moved?'<span class="tag">déplacée</span>':r.extra?'<span class="tag">ajoutée</span>':''}</div><div class="m">${esc(fd(r.date,{month:'long'}))}${r.heure?' · '+esc(r.heure):''}</div></div></div>`).join('')||'<div class="empty">Aucune réunion.</div>'}</div>`;
+  <div class="wnav"><button data-a="wprev" aria-label="Semaine précédente">‹</button><div class="wl"><b>${lbl}</b><span>S${isoWeek(st)} · du ${esc(fd(s0,{day:'numeric',month:'short'}))} au ${esc(fd(e0,{day:'numeric',month:'short'}))}</span></div><button data-a="wnext" aria-label="Semaine suivante">›</button></div>
+  <div class="wsum">${sum}${S.wOff!==0?' · <a href="#planning" data-a="wnow">revenir à cette semaine</a>':''}</div>
+  <div class="wk" id="wk">${days.map(dayHtml).join('')}</div>
+  ${nextEv.length?`<h2>Ensuite</h2><div class="card">${nextEv.map(e=>`<div class="rl" data-a="eev" data-id="${esc(e.id)}"><div class="d">${esc(fd(e.debut,{day:'numeric',month:'short'}))}</div><div><div class="t">${esc(e.titre)}</div><div class="m">${e.fin&&e.fin!==e.debut?'jusqu\'au '+esc(fd(e.fin,{day:'numeric',month:'long'})):esc(fd(e.debut,{weekday:'long'}))}</div></div></div>`).join('')}</div>`:''}`;
+}
+function vEquipe(){
+  const l=S.membres.slice().sort((a,b)=>(b.admin-a.admin)||(a.nom||a.email).localeCompare(b.nom||b.email,'fr'));
+  return `<h2>Équipe</h2><p class="m" style="margin-top:-4px">Seules ces personnes ont accès à l'outil. Les administrateurs peuvent ajouter, modifier ou retirer des membres.</p>
+  <div class="card">${l.length?l.map(m=>`<div class="mb" data-a="emb" data-id="${esc(m.email)}"><div class="av">${esc((m.nom||m.email).trim()[0]||'?')}</div><div><div class="t">${esc(m.nom||'Sans nom')}${m.admin?'<span class="tag x">Admin</span>':''}</div><div class="m">${esc(m.email)}</div></div></div>`).join(''):'<div class="empty">Aucun membre.</div>'}</div>
+  <p class="m">${plural(l.length,'membre')} · ${plural(l.filter(m=>m.admin).length,'administrateur')}</p>`;
 }
 function vCR(){
   const l=S.cr.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -278,13 +304,12 @@ function vCR(){
 }
 function render(step){
   if(GATED()){document.body.classList.add('out');$('#lo').style.display='none';$('#main').innerHTML=vInstall();return}
-  document.body.classList.toggle('out',!S.user);$('#lo').style.display=S.user?'inline-flex':'none';
+  document.body.classList.toggle('out',!S.user);$('#lo').style.display=S.user?'inline-flex':'none';$('#adm').style.display=S.user&&S.admin?'inline-flex':'none';
   if(!S.user){$('#main').innerHTML=vLogin(step);return}
-  const v=view(),gw=$('#gw'),sl=gw?gw.scrollLeft:null;
+  const v=view();
   for(const a of document.querySelectorAll('nav a'))a.classList.toggle('on',a.dataset.v===v);
-  const fab=v==='actions'?'<button class="fab p" data-a="newact">+ Action</button>':v==='cr'?'<button class="fab p" data-a="newcr">+ CR à la main</button>':'';
-  $('#main').innerHTML=({accueil:vHome,actions:vActions,planning:vPlanning,cr:vCR})[v]()+fab;
-  const g=$('#gw');if(g){if(!S.scrolled||sl===null){const t=g.querySelector('.today');g.scrollLeft=t?Math.max(0,t.offsetLeft-((new Date().getDay()+6)%7)*(innerWidth<600?14:18)-8):0;S.scrolled=true}else g.scrollLeft=sl}
+  const fab=v==='actions'?'<button class="fab p" data-a="newact">+ Action</button>':v==='cr'?'<button class="fab p" data-a="newcr">+ CR à la main</button>':v==='equipe'?'<button class="fab p" data-a="newmb">+ Membre</button>':'';
+  $('#main').innerHTML=({accueil:vHome,actions:vActions,planning:vPlanning,cr:vCR,equipe:vEquipe})[v]()+fab;
 }
 
 /* ---------- Feuilles ---------- */
@@ -314,7 +339,7 @@ function sheetAction(a){
 function sheetReu(r){
   open(`<h2>${r?'Réunion':'Réunion supplémentaire'}</h2>${r?.annulee?'<p class="late">Cette réunion est annulée.</p>':''}
   <label for="f-t">Intitulé</label><input id="f-t" value="${esc(r?.titre||'Réunion Skisafe')}">
-  <div class="two"><div><label for="f-d">Date</label><input id="f-d" type="date" value="${esc(r?.date||today)}"></div><div><label for="f-h">Heure</label><input id="f-h" type="time" value="${esc(r?.heure)}"></div></div>
+  <div class="two"><div><label for="f-d">Date</label><input id="f-d" type="date" value="${esc(r?.date||defDate())}"></div><div><label for="f-h">Heure</label><input id="f-h" type="time" value="${esc(r?.heure)}"></div></div>
   <div class="row"><button class="p" id="sv">${r?.annulee?'Rétablir':'Enregistrer'}</button>${r&&!r.annulee?`<button class="danger" id="del">${r.extra?'Supprimer':'Annuler cette réunion'}</button>`:''}${r&&!r.extra&&(r.moved||r.annulee)?'<button id="rs">Revenir au jeudi</button>':''}<button id="cx">Fermer</button></div>`,()=>{
     sh.querySelector('#cx').onclick=close;
     const id=r?r.id:'x-'+Date.now().toString(36);
@@ -327,7 +352,7 @@ function sheetReu(r){
 function sheetEv(e){
   open(`<h2>${e?'Événement':'Nouvel événement'}</h2>
   <label for="f-t">Quoi ?</label><input id="f-t" value="${esc(e?.titre)}" placeholder="Ex. course, exercice DVA, PIDA…">
-  <div class="two"><div><label for="f-d">Début</label><input id="f-d" type="date" value="${esc(e?.debut||today)}"></div><div><label for="f-f">Fin</label><input id="f-f" type="date" value="${esc(e?.fin||e?.debut||today)}"></div></div>
+  <div class="two"><div><label for="f-d">Début</label><input id="f-d" type="date" value="${esc(e?.debut||defDate())}"></div><div><label for="f-f">Fin</label><input id="f-f" type="date" value="${esc(e?.fin||e?.debut||defDate())}"></div></div>
   <div class="row"><button class="p" id="sv">Enregistrer</button>${e?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
     sh.querySelector('#cx').onclick=close;
     sh.querySelector('#sv').onclick=async()=>{const t=val('f-t'),d=val('f-d');let f=val('f-f')||d;if(!t||!d){toast('Titre et date obligatoires.');return}if(f<d)f=d;
@@ -378,6 +403,42 @@ function sheetCR(c,pre){
       if(saved&&na.length)await w(()=>T('actions').insert(na.map(x=>({...x,fait:false,cr_id:saved.id}))));
       b.disabled=false;
       if(saved){S.audio=null;toast('Compte rendu enregistré');sheetViewCR({...saved})}};
+  });
+}
+
+/* ---------- Équipe (administrateurs) ---------- */
+const APP_URL=location.origin+location.pathname;
+async function callMembres(body){
+  const {data,error}=await sb.functions.invoke('membres',{body});
+  if(error){let m='';try{m=(await error.context?.json())?.error}catch{}throw new Error(m||'Service indisponible, réessaie.')}
+  return data;
+}
+function sheetMembre(m){
+  const me=(S.user?.email||'').toLowerCase()===(m?.email||'').toLowerCase();
+  open(`<h2>${m?'Membre':'Ajouter un membre'}</h2>
+  <label for="f-n">Prénom Nom</label><input id="f-n" value="${esc(m?.nom)}" autocomplete="off">
+  <label for="f-m">Adresse mail pro</label><input id="f-m" type="email" inputmode="email" value="${esc(m?.email)}" ${m?'readonly':''} autocomplete="off">
+  <label class="chk"><input type="checkbox" id="f-a" ${m?.admin?'checked':''} ${me?'disabled':''}> Administrateur (peut gérer l'équipe)</label>
+  ${me?'<p class="m">C\'est toi : tu ne peux ni te retirer ni enlever tes droits.</p>':''}
+  <div class="row"><button class="p" id="sv">${m?'Enregistrer':'Ajouter'}</button>${m&&!me?'<button class="danger" id="del">Retirer l\'accès</button>':''}<button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    const busy=(b,on)=>{b.disabled=on};
+    sh.querySelector('#sv').onclick=async e=>{const b=e.currentTarget,em=val('f-m').toLowerCase();
+      if(!m&&!/^\S+@\S+\.\S+$/.test(em)){toast('Adresse mail invalide.');return}
+      busy(b,true);
+      try{await callMembres({action:m?'modifier':'ajouter',email:m?m.email:em,nom:val('f-n'),admin:sh.querySelector('#f-a').checked});reload();
+        if(m){toast('Membre modifié');close()}else sheetInvite(val('f-n'),em)}
+      catch(err){toast(err.message)}finally{busy(b,false)}};
+    confirmBtn(sh.querySelector('#del'),'Confirmer le retrait',async()=>{try{await callMembres({action:'retirer',email:m.email});reload();toast('Accès retiré');close()}catch(err){toast(err.message)}});
+  });
+}
+function sheetInvite(nom,email){
+  const t=`Salut${nom?' '+nom.split(' ')[0]:''} ! Voici l'outil des réunions Skisafe : ${APP_URL}\n1. Ouvre le lien et ajoute l'icône à ton écran d'accueil (l'appli te guide).\n2. Ouvre l'icône et connecte-toi avec ${email}, tu recevras un code par mail.`;
+  open(`<h2>C'est fait</h2><p><b>${esc(nom||email)}</b> a maintenant accès à l'outil.</p><p class="m">Envoie-lui le lien : il installe l'icône, puis se connecte avec <b>${esc(email)}</b>.</p>
+  <div class="row"><a class="btn wa" href="https://wa.me/?text=${esc(encodeURIComponent(t))}" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button id="cp">Copier le message</button></div>
+  <div class="row"><button id="cx">Fermer</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=close;
+    sh.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Message copié')}catch{toast('Copie impossible, utilise le bouton WhatsApp')}};
   });
 }
 
@@ -464,10 +525,16 @@ document.addEventListener('click',async e=>{
   else if(a==='newreu')sheetReu();
   else if(a==='eev'){const x=S.ev.find(y=>y.id===id);x&&sheetEv(x)}
   else if(a==='newev')sheetEv();
-  else if(a==='gprev'||a==='gnext'||a==='gnow'){S.gOff=a==='gnow'?0:S.gOff+(a==='gnext'?1:-1);S.scrolled=false;render()}
+  else if(a==='wprev'||a==='wnext'||a==='wnow'){e.preventDefault();S.wOff=a==='wnow'?0:S.wOff+(a==='wnext'?1:-1);render()}
+  else if(a==='emb'){const m=S.membres.find(y=>y.email===id);m&&sheetMembre(m)}
+  else if(a==='newmb')sheetMembre();
 });
+$('#adm').onclick=()=>{location.hash='equipe'};
 $('#lo').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
-addEventListener('hashchange',()=>{if(ov.classList.contains('on'))close();S.scrolled=false;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(ov.classList.contains('on'))close();render();scrollTo(0,0)});
+let tx=null,ty=null;
+document.addEventListener('touchstart',e=>{if(e.target.closest('#wk')){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){S.wOff+=dx<0?1:-1;render()}},{passive:true});
 
 /* ---------- Démarrage ---------- */
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
