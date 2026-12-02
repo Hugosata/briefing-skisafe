@@ -122,6 +122,16 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid
 .pad::after{content:"";position:absolute;left:16px;right:16px;bottom:38px;border-bottom:1px solid #d5dae0;pointer-events:none}
 .sigprev{display:block;max-height:70px;max-width:100%;background:#fff;border-radius:8px;padding:6px;border:1px solid var(--line);margin-top:6px}
 .sigcard{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.sigcard button{flex:1 1 200px}
+.avc{border:1px solid var(--line);border-radius:12px;margin-top:14px;padding:0 12px;background:var(--bg)}
+.avc summary{min-height:46px;display:flex;align-items:center;font-weight:700;cursor:pointer}.avc[open]{padding-bottom:12px}
+#f-av{width:100%;min-height:32px;padding:0;border:0;background:none;accent-color:var(--blue)}
+.avt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px;padding:0 2px}
+.effp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.effp label{margin:0}
+.effp input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.effp span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;font-weight:600;text-align:center;cursor:pointer;background:var(--card);line-height:1.15;min-height:72px;justify-content:center}
+.effp i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}.effp i svg{width:18px;height:18px}
+.effp input:checked+span{border:2px solid var(--ink);background:var(--bg)}.effp input:focus-visible+span{outline:3px solid var(--blue)}
+.effb{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--ec);border:1px solid var(--ec);border-radius:6px;padding:0 5px}.effb svg{width:12px;height:12px}
 .rec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
 .recbtn{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid light-dark(#f6d3d1,#4a1714);padding:0}
 .recbtn::after{content:"";display:block;width:34px;height:34px;border-radius:50%;background:#fff;margin:auto}
@@ -185,7 +195,7 @@ let loadT;
 async function loadAll(){
   try{
     const [a,e,r,c]=await Promise.all(['actions','evenements','reunions','cr'].map(t=>sb.from(t).select('*')));
-    S.actions=chk(a).map(x=>{const st=['a_faire','en_cours','terminee'].includes(x.statut)?x.statut:(x.fait?'terminee':'a_faire');return {...x,crId:x.cr_id,statut:st,fait:st==='terminee',archive:!!x.archive}});
+    S.actions=chk(a).map(x=>{const st=['a_faire','en_cours','terminee'].includes(x.statut)?x.statut:(x.fait?'terminee':'a_faire');const av=[0,25,50,75,100].includes(x.avancement)?x.avancement:(st==='terminee'?100:0);return {...x,crId:x.cr_id,statut:st,fait:st==='terminee',archive:!!x.archive,avancement:st==='terminee'?100:av,efficacite:EFF[x.efficacite]?x.efficacite:'non_evaluee'}});
     S.all=S.actions;S.arch=S.all.filter(x=>x.archive);S.actions=S.all.filter(x=>!x.archive);S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
     const [m,ad,se,sg]=await Promise.all([sb.from('membres').select('*'),sb.rpc('is_admin'),sb.from('secteurs').select('*'),sb.from('signatures').select('*')]);
     S.sigs=sg.error?{}:Object.fromEntries(sg.data.map(x=>[x.email.toLowerCase(),x]));
@@ -276,12 +286,19 @@ function vInstall(){
 
 /* ---------- Vues ---------- */
 const STL={a_faire:'À faire',en_cours:'En cours',terminee:'Terminée'};
+const EI={dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ ko:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+ ab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.5" cy="4.5" r="1.8" fill="currentColor"/><path d="M8 21l3-6 3 2.5V22M6 11.5l3-3.5h4l2.5 3.5 3 1M11 15l2-6"/></svg>'};
+const EFF={non_evaluee:{t:'Non évaluée',i:'dots',c:'#5f6b78'},efficace:{t:'Efficace',i:'ok',c:'#2f9e4f'},pas_efficace:{t:'Pas efficace',i:'ko',c:'#d9434f'},abandonnee:{t:'Abandonnée',i:'ab',c:'#d9434f'}};
+const effBadge=a=>a.efficacite&&a.efficacite!=='non_evaluee'?`<span class="effb" style="--ec:${EFF[a.efficacite].c}">${EI[EFF[a.efficacite].i]}${EFF[a.efficacite].t}</span> `:'';
+const effPicker=(cur,name='eff')=>`<div class="effp" role="radiogroup" aria-label="Efficacité">${Object.entries(EFF).map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}" ${(cur||'non_evaluee')===k?'checked':''}><span><i style="background:${v.c}">${EI[v.i]}</i>${v.t}</span></label>`).join('')}</div>`;
 const NEXT={a_faire:'en_cours',en_cours:'terminee',terminee:'a_faire'};
 const daysTo=d=>Math.round((pd(d)-pd(today))/864e5);
 function urg(a){if(a.fait)return 'done';if(!a.ech)return 'none';const n=daysTo(a.ech);return n<0?'late':n<=7?'soon':'later'}
-function dueTxt(a){if(!a.ech)return 'sans échéance';const n=daysTo(a.ech),d=fd(a.ech);
+function dueTxt(a){if(a.archive||a.fait&&a.date_cloture)return a.date_cloture?'clôturée le '+fd(a.date_cloture):(a.ech?'échéance '+fd(a.ech):'sans échéance');if(!a.ech)return 'sans échéance';const n=daysTo(a.ech),d=fd(a.ech);
   if(a.fait)return 'échéance '+d;if(n<0)return `en retard de ${-n} j (${d})`;if(n===0)return "pour aujourd'hui";if(n===1)return 'pour demain';if(n<=7)return `dans ${n} j (${d})`;return 'avant le '+d}
-const rowAct=a=>{const u=a.archive?'done':urg(a);return `<div class="act u-${u} ${a.fait||a.archive?'isdone':''}"><button class="ck ${a.statut==='en_cours'?'prog':''} ${a.fait?'done':''}" ${a.archive?'disabled':''} data-a="tog" data-id="${esc(a.id)}" aria-label="Statut : ${STL[a.statut]}. Toucher pour passer à ${STL[NEXT[a.statut]]}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m">${a.archive?`<span class="stc arc">Archivée${a.archived_at?' le '+esc(new Date(a.archived_at).toLocaleDateString('fr-FR')):''}</span> `:''}${a.statut==='en_cours'&&!a.archive?'<span class="stc">En cours</span> ':''}${a.secteur?`<span class="sec">${esc(a.secteur)}</span> `:''}${esc(a.resp||'Sans responsable')} · <span class="due">${esc(dueTxt(a))}</span></div></div></div>`};
+const rowAct=a=>{const u=a.archive?'done':urg(a);return `<div class="act u-${u} ${a.fait||a.archive?'isdone':''}"><button class="ck ${a.statut==='en_cours'?'prog':''} ${a.fait?'done':''}" ${a.archive?'disabled':''} data-a="tog" data-id="${esc(a.id)}" aria-label="Statut : ${STL[a.statut]}. Toucher pour passer à ${STL[NEXT[a.statut]]}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m">${a.archive?`<span class="stc arc">Archivée${a.archived_at?' le '+esc(new Date(a.archived_at).toLocaleDateString('fr-FR')):''}</span> `:''}${a.statut==='en_cours'&&!a.archive?`<span class="stc">En cours${a.avancement?' · '+a.avancement+' %':''}</span> `:''}${effBadge(a)}${a.secteur?`<span class="sec">${esc(a.secteur)}</span> `:''}${esc(a.resp||'Sans responsable')} · <span class="due">${esc(dueTxt(a))}</span></div></div></div>`};
 
 function vLogin(step){
   if(!configured)return `<div class="card"><h2>Configuration manquante</h2><p>Renseigne SUPABASE_URL et SUPABASE_ANON_KEY en haut du script (voir le guide d'installation).</p></div>`;
@@ -383,16 +400,41 @@ function sheetAction(a){
   <div><label for="f-e">Pour quand ?</label><input id="f-e" type="date" value="${esc(a?.ech)}"></div></div>${dl()}
   <label for="f-s">Secteur</label><select id="f-s">${secOpts(a?.secteur)}</select>
   <label>Statut</label><div class="seg" role="radiogroup">${Object.entries(STL).map(([k,t])=>`<label><input type="radio" name="st" value="${k}" ${(a?.statut||'a_faire')===k?'checked':''}><span>${t}</span></label>`).join('')}</div>
+  <details class="avc" ${a&&(a.avancement||a.efficacite!=='non_evaluee'||a.date_cloture||a.justification)?'open':''}><summary>Avancement & efficacité</summary>
+    <label for="f-av">Avancement : <b id="avv">${a?.avancement||0} %</b></label>
+    <input id="f-av" type="range" min="0" max="100" step="25" value="${a?.avancement||0}" list="avt"><div class="avt"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+    <label>Efficacité</label>${effPicker(a?.efficacite)}
+    <label for="f-dc">Date de clôture</label><input id="f-dc" type="date" value="${esc(a?.date_cloture)}">
+    <label for="f-ju">Justification de l'efficacité</label><textarea id="f-ju" style="min-height:70px" placeholder="Ex. : balisage refait et contrôlé le 05/12, plus de signalement">${esc(a?.justification)}</textarea>
+  </details>
   ${a?.archive?`<p class="m">Archivée${a.archived_at?' le '+esc(new Date(a.archived_at).toLocaleDateString('fr-FR')):''}.</p>`:''}
   <div class="row"><button class="p" id="sv">Enregistrer</button>${a?`<button id="arc">${a.archive?'Désarchiver':'Archiver'}</button>`:''}</div>
   <div class="row">${a?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
     sh.querySelector('#cx').onclick=close;
-    const arc=sh.querySelector('#arc');arc&&(arc.onclick=async()=>{const on=!a.archive;if(await w(()=>T('actions').update({archive:on,archived_at:on?new Date().toISOString():null}).eq('id',a.id),on?'Action archivée':'Action désarchivée'))close()});
+    const av=sh.querySelector('#f-av'),avv=sh.querySelector('#avv'),stR=[...sh.querySelectorAll('input[name=st]')];
+    const setSt=k=>stR.forEach(r=>r.checked=r.value===k);
+    av.oninput=()=>{const v=+av.value;avv.textContent=v+' %';setSt(v===0?'a_faire':v===100?'terminee':'en_cours');if(v===100&&!sh.querySelector('#f-dc').value)sh.querySelector('#f-dc').value=today};
+    stR.forEach(r=>r.onchange=()=>{let v=+av.value;if(r.value==='a_faire')v=0;else if(r.value==='terminee'){v=100;if(!sh.querySelector('#f-dc').value)sh.querySelector('#f-dc').value=today}else if(v===0||v===100)v=25;av.value=v;avv.textContent=v+' %'});
+    sh.querySelectorAll('input[name=eff]').forEach(r=>r.onchange=()=>{if(r.value==='abandonnee'&&!sh.querySelector('#f-dc').value)sh.querySelector('#f-dc').value=today});
+    const arc=sh.querySelector('#arc');arc&&!a.archive&&(arc.onclick=()=>sheetArchive(a));
+    arc&&a.archive&&(arc.onclick=async()=>{const on=false;if(await w(()=>T('actions').update({archive:on,archived_at:on?new Date().toISOString():null}).eq('id',a.id),on?'Action archivée':'Action désarchivée'))close()});
     sh.querySelector('#sv').onclick=async()=>{const t=val('f-t');if(!t){toast("Décris l'action.");return}
       const st=sh.querySelector('input[name=st]:checked')?.value||'a_faire';
-      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null,secteur:val('f-s')||null,statut:st,fait:st==='terminee'};
+      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null,secteur:val('f-s')||null,statut:st,fait:st==='terminee',avancement:+av.value,efficacite:sh.querySelector('input[name=eff]:checked')?.value||'non_evaluee',date_cloture:val('f-dc')||null,justification:val('f-ju')||null};
       if(await w(()=>a?T('actions').update(row).eq('id',a.id):T('actions').insert(row),'Action enregistrée'))close()};
     confirmBtn(sh.querySelector('#del'),'Supprimer définitivement ?',async()=>{if(await w(()=>T('actions').delete().eq('id',a.id),'Action supprimée'))close()});
+  });
+}
+function sheetArchive(a){
+  open(`<h2>Archiver l'action</h2><p class="m" style="margin-top:-4px">${esc(a.titre)}</p>
+  <p>Avant de ranger cette action, fais son bilan :</p>
+  <label>Efficacité</label>${effPicker(a.efficacite==='non_evaluee'&&a.fait?'efficace':a.efficacite,'effa')}
+  <label for="f-dc">Date de clôture</label><input id="f-dc" type="date" value="${esc(a.date_cloture||today)}">
+  <label for="f-ju">Commentaire / justification</label><textarea id="f-ju" style="min-height:80px" placeholder="Ex. : abandonnée car piste fermée pour la saison">${esc(a.justification)}</textarea>
+  <div class="row"><button class="p" id="go">Archiver</button><button id="cx">Annuler</button></div>`,()=>{
+    sh.querySelector('#cx').onclick=()=>sheetAction(a);
+    sh.querySelector('#go').onclick=async()=>{const e=sh.querySelector('input[name=effa]:checked')?.value||'non_evaluee';
+      if(await w(()=>T('actions').update({archive:true,archived_at:new Date().toISOString(),efficacite:e,date_cloture:val('f-dc')||today,justification:val('f-ju')||null}).eq('id',a.id),'Action archivée'))close()};
   });
 }
 function sheetReu(r){
@@ -507,12 +549,13 @@ function sitTxt(a){if(a.archive)return a.archived_at?'archivée le '+new Date(a.
 const UC={late:[215,38,30],soon:[231,154,28],later:[31,125,71],none:[160,168,178],done:[160,168,178]};
 function actTable(doc,acts,startY,opts={}){
   doc.autoTable({startY,margin:{left:12,right:12,top:22,bottom:16},
-    head:[opts.short?['Action','Secteur','Responsable','Échéance','Statut']:['','Action','Secteur','Responsable','Échéance','Situation','Statut','Origine']],
-    body:acts.map(a=>{const cr=S.cr.find(c=>c.id===a.crId);return opts.short?[pc(a.titre),pc(a.secteur||''),pc(a.resp||''),fdx(a.ech),stTxt(a)]:['',pc(a.titre),pc(a.secteur||''),pc(a.resp||''),fdx(a.ech),sitTxt(a),stTxt(a),cr?'CR du '+fdx(cr.date):'']}),
+    head:[opts.short?['Action','Secteur','Responsable','Échéance','Statut']:['','Action','Secteur','Responsable','Échéance','Situation','Avancement','Efficacité','Origine']],
+    body:acts.map(a=>{const cr=S.cr.find(c=>c.id===a.crId);return opts.short?[pc(a.titre),pc(a.secteur||''),pc(a.resp||''),fdx(a.ech),stTxt(a)]:['',pc(a.titre)+(a.justification?'\nJustification : '+pc(a.justification):''),pc(a.secteur||''),pc(a.resp||''),fdx(a.ech),sitTxt(a),STL[a.statut]+' · '+a.avancement+' %',EFF[a.efficacite].t+(a.date_cloture?'\nclôturée le '+fdx(a.date_cloture):''),cr?'CR du '+fdx(cr.date):'']}),
     styles:{font:'helvetica',fontSize:9,cellPadding:2.2,valign:'middle',lineColor:[225,228,232],lineWidth:.2,textColor:[25,28,33]},
     headStyles:{fillColor:[18,22,28],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[247,248,250]},
-    columnStyles:opts.short?{0:{cellWidth:'auto'},1:{cellWidth:26},2:{cellWidth:30},3:{cellWidth:22},4:{cellWidth:22}}:{0:{cellWidth:3},1:{cellWidth:'auto'},2:{cellWidth:28},3:{cellWidth:34},4:{cellWidth:22},5:{cellWidth:46},6:{cellWidth:20},7:{cellWidth:26}},
+    columnStyles:opts.short?{0:{cellWidth:'auto'},1:{cellWidth:26},2:{cellWidth:30},3:{cellWidth:22},4:{cellWidth:22}}:{0:{cellWidth:3},1:{cellWidth:'auto'},2:{cellWidth:28},3:{cellWidth:34},3:{cellWidth:28},4:{cellWidth:21},5:{cellWidth:38},6:{cellWidth:26},7:{cellWidth:28},8:{cellWidth:22}},
     didParseCell:d=>{if(!opts.short&&d.section==='body'&&d.column.index===0){d.cell.styles.fillColor=UC[acts[d.row.index].archive?'done':urg(acts[d.row.index])]}
+      if(!opts.short&&d.section==='body'&&d.column.index===7){const e=acts[d.row.index].efficacite;if(e==='efficace'){d.cell.styles.textColor=[31,125,71];d.cell.styles.fontStyle='bold'}else if(e==='pas_efficace'||e==='abandonnee'){d.cell.styles.textColor=[200,40,50];d.cell.styles.fontStyle='bold'}}
       if(!opts.short&&d.section==='body'&&d.column.index===5){const u=acts[d.row.index].archive?'done':urg(acts[d.row.index]);if(u==='late'){d.cell.styles.textColor=[215,38,30];d.cell.styles.fontStyle='bold'}else if(u==='soon'){d.cell.styles.textColor=[168,100,0];d.cell.styles.fontStyle='bold'}}}});
   return doc.lastAutoTable.finalY;
 }
@@ -718,7 +761,7 @@ document.addEventListener('click',async e=>{
   else if(a==='verify'){const tk=$('#cd').value.replace(/\D/g,'');if(tk.length<6){toast('Entre le code reçu.');return}
     el.disabled=true;const {error}=await sb.auth.verifyOtp({email:S.mail,token:tk,type:'email'});el.disabled=false;if(error)toast('Code incorrect ou expiré.')}
   else if(a==='relogin')render();
-  else if(a==='tog'){const x=S.actions.find(y=>y.id===id);if(x){x.statut=NEXT[x.statut];x.fait=x.statut==='terminee';render();await w(()=>T('actions').update({statut:x.statut,fait:x.fait}).eq('id',id),'Statut : '+STL[x.statut])}}
+  else if(a==='tog'){const x=S.actions.find(y=>y.id===id);if(x){x.statut=NEXT[x.statut];x.fait=x.statut==='terminee';x.avancement=x.statut==='a_faire'?0:x.statut==='terminee'?100:(x.avancement&&x.avancement<100?x.avancement:25);const up={statut:x.statut,fait:x.fait,avancement:x.avancement};if(x.fait&&!x.date_cloture)up.date_cloture=x.date_cloture=today;render();await w(()=>T('actions').update(up).eq('id',id),'Statut : '+STL[x.statut])}}
   else if(a==='eact'){const x=S.all.find(y=>y.id===id);x&&sheetAction(x)}
   else if(a==='newact')sheetAction();
   else if(a==='filt'){S.filter=id;render()}
