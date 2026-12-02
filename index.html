@@ -101,6 +101,15 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid
 .pres summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:14px}.pres summary b{margin-left:auto;font-size:14px;color:var(--blue)}
 .pres[open]{padding-bottom:12px}.pl .chk{margin-top:6px;font-weight:500}
 .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}.sr button{min-height:38px;font-size:14px}
+.act{border-left:5px solid transparent;padding-left:10px;margin-left:-14px;border-radius:2px}
+.u-late{border-left-color:var(--red)!important}.u-soon{border-left-color:var(--amber)!important}.u-later{border-left-color:var(--green)!important}.u-none{border-left-color:var(--line)!important}.u-done{border-left-color:light-dark(#b8c0ca,#4a5260)!important}
+.u-late .due{color:var(--red);font-weight:700}.u-soon .due{color:light-dark(#a86400,var(--amber));font-weight:700}
+.ck.prog{border-color:var(--blue);background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}
+.stc{display:inline-block;font-size:12px;font-weight:700;background:var(--blue);color:#fff;border-radius:6px;padding:0 6px}
+.leg2{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 2px 10px}.leg2 i{display:inline-block;width:0;height:14px;margin-right:5px;vertical-align:-2px;border-left:5px solid}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg label{margin:0}.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:15px;cursor:pointer;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.seg input:focus-visible+span{outline:3px solid var(--blue)}
 .rec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
 .recbtn{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid light-dark(#f6d3d1,#4a1714);padding:0}
 .recbtn::after{content:"";display:block;width:34px;height:34px;border-radius:50%;background:#fff;margin:auto}
@@ -164,7 +173,7 @@ let loadT;
 async function loadAll(){
   try{
     const [a,e,r,c]=await Promise.all(['actions','evenements','reunions','cr'].map(t=>sb.from(t).select('*')));
-    S.actions=chk(a).map(x=>({...x,crId:x.cr_id}));S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
+    S.actions=chk(a).map(x=>{const st=['a_faire','en_cours','terminee'].includes(x.statut)?x.statut:(x.fait?'terminee':'a_faire');return {...x,crId:x.cr_id,statut:st,fait:st==='terminee'}});S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
     const [m,ad,se]=await Promise.all([sb.from('membres').select('*'),sb.rpc('is_admin'),sb.from('secteurs').select('*')]);
     S.membres=m.error?[]:m.data;S.admin=!ad.error&&ad.data===true;
     S.secteurs=se.error?[]:se.data.slice().sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
@@ -250,7 +259,13 @@ function vInstall(){
 }
 
 /* ---------- Vues ---------- */
-const rowAct=a=>`<div class="act ${a.fait?'isdone':''}"><button class="ck ${a.fait?'done':''}" data-a="tog" data-id="${esc(a.id)}" aria-label="${a.fait?'Remettre à faire':'Marquer comme fait'}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m ${isLate(a)?'late':''}">${a.secteur?`<span class="sec">${esc(a.secteur)}</span> `:''}${esc(a.resp||'Sans responsable')} · ${a.ech?(isLate(a)?'en retard · ':'avant le ')+esc(fd(a.ech)):'sans échéance'}</div></div></div>`;
+const STL={a_faire:'À faire',en_cours:'En cours',terminee:'Terminée'};
+const NEXT={a_faire:'en_cours',en_cours:'terminee',terminee:'a_faire'};
+const daysTo=d=>Math.round((pd(d)-pd(today))/864e5);
+function urg(a){if(a.fait)return 'done';if(!a.ech)return 'none';const n=daysTo(a.ech);return n<0?'late':n<=7?'soon':'later'}
+function dueTxt(a){if(!a.ech)return 'sans échéance';const n=daysTo(a.ech),d=fd(a.ech);
+  if(a.fait)return 'échéance '+d;if(n<0)return `en retard de ${-n} j (${d})`;if(n===0)return "pour aujourd'hui";if(n===1)return 'pour demain';if(n<=7)return `dans ${n} j (${d})`;return 'avant le '+d}
+const rowAct=a=>{const u=urg(a);return `<div class="act u-${u} ${a.fait?'isdone':''}"><button class="ck ${a.statut==='en_cours'?'prog':''} ${a.fait?'done':''}" data-a="tog" data-id="${esc(a.id)}" aria-label="Statut : ${STL[a.statut]}. Toucher pour passer à ${STL[NEXT[a.statut]]}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m">${a.statut==='en_cours'?'<span class="stc">En cours</span> ':''}${a.secteur?`<span class="sec">${esc(a.secteur)}</span> `:''}${esc(a.resp||'Sans responsable')} · <span class="due">${esc(dueTxt(a))}</span></div></div></div>`};
 
 function vLogin(step){
   if(!configured)return `<div class="card"><h2>Configuration manquante</h2><p>Renseigne SUPABASE_URL et SUPABASE_ANON_KEY en haut du script (voir le guide d'installation).</p></div>`;
@@ -269,12 +284,14 @@ function vHome(){
   <h2>À traiter en priorité</h2><div class="card">${top.length?top.map(rowAct).join(''):'<div class="empty">Aucune action en attente.</div>'}</div>`;
 }
 function vActions(){
-  const F={todo:['À faire',a=>!a.fait],late:['En retard',isLate],done:['Faites',a=>a.fait],all:['Toutes',()=>true]};
+  const F={todo:['À traiter',a=>!a.fait],cours:['En cours',a=>a.statut==='en_cours'],late:['En retard',isLate],done:['Terminées',a=>a.fait],all:['Toutes',()=>true]};
   const inSec=a=>!S.secF||a.secteur===S.secF;
   const l=S.actions.filter(a=>F[S.filter][1](a)&&inSec(a)).sort(S.filter==='done'?(a,b)=>(b.ech||'').localeCompare(a.ech||''):byEch);
   return `<h2>Plan d'actions</h2><div class="chips">${Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${S.filter===k?'on':''}" data-a="filt" data-id="${k}">${t} (${S.actions.filter(a=>f(a)&&inSec(a)).length})</button>`).join('')}</div>
   ${S.secteurs.length?`<select id="secf" class="secf" aria-label="Filtrer par secteur"><option value="">Tous les secteurs</option>${S.secteurs.map(x=>`<option value="${esc(x.nom)}" ${x.nom===S.secF?'selected':''}>${esc(x.nom)}</option>`).join('')}</select>`:''}
-  <div class="card">${l.length?l.map(rowAct).join(''):'<div class="empty">Rien ici.</div>'}</div>`;
+  <div class="leg2"><span><i class="u-late"></i>En retard</span><span><i class="u-soon"></i>Sous 7 jours</span><span><i class="u-later"></i>Plus tard</span><span><i class="u-none"></i>Sans date</span><span><i class="u-done"></i>Terminée</span></div>
+  <div class="card">${l.length?l.map(rowAct).join(''):'<div class="empty">Rien ici.</div>'}</div>
+  <p class="m" style="text-align:center">Touche le rond d'une action pour la passer de « À faire » à « En cours », puis « Terminée ».</p>`;
 }
 const weekStart=off=>{const d=pd(today);return add(d,-((d.getDay()+6)%7)+off*7)};
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
@@ -344,11 +361,13 @@ function sheetAction(a){
   <div class="two"><div><label for="f-r">Qui ?</label><input id="f-r" list="names" value="${esc(a?.resp)}" autocomplete="off"></div>
   <div><label for="f-e">Pour quand ?</label><input id="f-e" type="date" value="${esc(a?.ech)}"></div></div>${dl()}
   <label for="f-s">Secteur</label><select id="f-s">${secOpts(a?.secteur)}</select>
+  <label>Statut</label><div class="seg" role="radiogroup">${Object.entries(STL).map(([k,t])=>`<label><input type="radio" name="st" value="${k}" ${(a?.statut||'a_faire')===k?'checked':''}><span>${t}</span></label>`).join('')}</div>
   <div class="row"><button class="p" id="sv">Enregistrer</button>${a?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
     sh.querySelector('#cx').onclick=close;
     sh.querySelector('#sv').onclick=async()=>{const t=val('f-t');if(!t){toast("Décris l'action.");return}
-      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null,secteur:val('f-s')||null};
-      if(await w(()=>a?T('actions').update(row).eq('id',a.id):T('actions').insert({...row,fait:false}),'Action enregistrée'))close()};
+      const st=sh.querySelector('input[name=st]:checked')?.value||'a_faire';
+      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null,secteur:val('f-s')||null,statut:st,fait:st==='terminee'};
+      if(await w(()=>a?T('actions').update(row).eq('id',a.id):T('actions').insert(row),'Action enregistrée'))close()};
     confirmBtn(sh.querySelector('#del'),'Confirmer la suppression',async()=>{if(await w(()=>T('actions').delete().eq('id',a.id),'Action supprimée'))close()});
   });
 }
@@ -430,7 +449,7 @@ function sheetCR(c,pre){
       const na=[...sh.querySelectorAll('.mini')].map(m=>({titre:m.querySelector('.na-t').value.trim(),resp:m.querySelector('.na-r').value.trim()||null,ech:m.querySelector('.na-e').value||null,secteur:m.querySelector('.na-s')?.value||null})).filter(x=>x.titre);
       b.disabled=true;
       const saved=await w(()=>c?T('cr').update(row).eq('id',c.id).select().single():T('cr').insert(row).select().single());
-      if(saved&&na.length)await w(()=>T('actions').insert(na.map(x=>({...x,fait:false,cr_id:saved.id}))));
+      if(saved&&na.length)await w(()=>T('actions').insert(na.map(x=>({...x,fait:false,statut:'a_faire',cr_id:saved.id}))));
       b.disabled=false;
       if(saved){S.audio=null;toast('Compte rendu enregistré');sheetViewCR({...saved})}};
   });
@@ -544,7 +563,7 @@ document.addEventListener('click',async e=>{
   else if(a==='verify'){const tk=$('#cd').value.replace(/\D/g,'');if(tk.length<6){toast('Entre le code reçu.');return}
     el.disabled=true;const {error}=await sb.auth.verifyOtp({email:S.mail,token:tk,type:'email'});el.disabled=false;if(error)toast('Code incorrect ou expiré.')}
   else if(a==='relogin')render();
-  else if(a==='tog'){const x=S.actions.find(y=>y.id===id);if(x){x.fait=!x.fait;render();await w(()=>T('actions').update({fait:x.fait}).eq('id',id),x.fait?'Action faite':'Remise à faire')}}
+  else if(a==='tog'){const x=S.actions.find(y=>y.id===id);if(x){x.statut=NEXT[x.statut];x.fait=x.statut==='terminee';render();await w(()=>T('actions').update({statut:x.statut,fait:x.fait}).eq('id',id),'Statut : '+STL[x.statut])}}
   else if(a==='eact'){const x=S.actions.find(y=>y.id===id);x&&sheetAction(x)}
   else if(a==='newact')sheetAction();
   else if(a==='filt'){S.filter=id;render()}
