@@ -94,6 +94,13 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .mb .av{width:38px;height:38px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;flex:none;text-transform:uppercase}
 .mb>div{flex:1}.mb .m{overflow-wrap:anywhere}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;cursor:pointer}.chk input{width:24px;height:24px;min-height:0;flex:none}
+.sec{display:inline-block;font-size:12px;font-weight:700;background:light-dark(#e8f0fc,#16243a);color:var(--blue);border-radius:6px;padding:0 6px;margin-right:2px}
+.secf{margin:-2px 0 12px;font-weight:600}
+select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.pres{border:1px solid var(--line);border-radius:10px;margin-top:12px;padding:0 12px;background:var(--bg)}
+.pres summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:14px}.pres summary b{margin-left:auto;font-size:14px;color:var(--blue)}
+.pres[open]{padding-bottom:12px}.pl .chk{margin-top:6px;font-weight:500}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}.sr button{min-height:38px;font-size:14px}
 .rec{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0}
 .recbtn{width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid light-dark(#f6d3d1,#4a1714);padding:0}
 .recbtn::after{content:"";display:block;width:34px;height:34px;border-radius:50%;background:#fff;margin:auto}
@@ -145,7 +152,7 @@ const today=iso(new Date());
 const fd=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?pd(s).toLocaleDateString('fr-FR',o):'—';
 const LONG={weekday:'long',day:'numeric',month:'long'};
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
-const S={actions:[],ev:[],reu:{},cr:[],membres:[],admin:false,filter:'todo',wOff:0,scrolled:false,user:null,rec:null,audio:null};
+const S={actions:[],ev:[],reu:{},cr:[],membres:[],secteurs:[],secF:'',admin:false,filter:'todo',wOff:0,scrolled:false,user:null,rec:null,audio:null};
 const VIEWS=['accueil','actions','planning','cr','equipe'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)&&(h!=='equipe'||S.admin)?h:'accueil'};
 
@@ -158,8 +165,9 @@ async function loadAll(){
   try{
     const [a,e,r,c]=await Promise.all(['actions','evenements','reunions','cr'].map(t=>sb.from(t).select('*')));
     S.actions=chk(a).map(x=>({...x,crId:x.cr_id}));S.ev=chk(e);S.reu=Object.fromEntries(chk(r).map(x=>[x.id,x]));S.cr=chk(c);
-    const [m,ad]=await Promise.all([sb.from('membres').select('*'),sb.rpc('is_admin')]);
+    const [m,ad,se]=await Promise.all([sb.from('membres').select('*'),sb.rpc('is_admin'),sb.from('secteurs').select('*')]);
     S.membres=m.error?[]:m.data;S.admin=!ad.error&&ad.data===true;
+    S.secteurs=se.error?[]:se.data.slice().sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
     banner('');render();
   }catch(err){banner(/permission|policy|JWT/i.test(err?.message||'')?"Ton adresse n'est pas autorisée sur l'outil. Contacte le responsable.":'Données inaccessibles pour le moment. Vérifie ta connexion.')}
 }
@@ -191,6 +199,8 @@ const lastReu=()=>reunions(iso(add(new Date(),-21)),today).filter(r=>!r.annulee&
 const crDate=()=>new Date().getDay()===4?today:(lastReu()?.date||today);
 const names=()=>[...new Set([...S.membres.map(m=>m.nom),...S.actions.map(a=>a.resp)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
 const dl=()=>`<datalist id="names">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+const secOpts=cur=>`<option value="">Secteur : aucun</option>`+S.secteurs.map(x=>`<option value="${esc(x.nom)}" ${x.nom===cur?'selected':''}>${esc(x.nom)}</option>`).join('')+(cur&&!S.secteurs.some(x=>x.nom===cur)?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:'');
+const team=()=>S.membres.map(m=>(m.nom||m.email).trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr'));
 
 /* ---------- Installation obligatoire sur l'écran d'accueil (téléphones) ---------- */
 const UA=navigator.userAgent;
@@ -240,7 +250,7 @@ function vInstall(){
 }
 
 /* ---------- Vues ---------- */
-const rowAct=a=>`<div class="act ${a.fait?'isdone':''}"><button class="ck ${a.fait?'done':''}" data-a="tog" data-id="${esc(a.id)}" aria-label="${a.fait?'Remettre à faire':'Marquer comme fait'}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m ${isLate(a)?'late':''}">${esc(a.resp||'Sans responsable')} · ${a.ech?(isLate(a)?'en retard · ':'avant le ')+esc(fd(a.ech)):'sans échéance'}</div></div></div>`;
+const rowAct=a=>`<div class="act ${a.fait?'isdone':''}"><button class="ck ${a.fait?'done':''}" data-a="tog" data-id="${esc(a.id)}" aria-label="${a.fait?'Remettre à faire':'Marquer comme fait'}">${a.fait?CHECK:''}</button><div data-a="eact" data-id="${esc(a.id)}"><div class="t">${esc(a.titre)}</div><div class="m ${isLate(a)?'late':''}">${a.secteur?`<span class="sec">${esc(a.secteur)}</span> `:''}${esc(a.resp||'Sans responsable')} · ${a.ech?(isLate(a)?'en retard · ':'avant le ')+esc(fd(a.ech)):'sans échéance'}</div></div></div>`;
 
 function vLogin(step){
   if(!configured)return `<div class="card"><h2>Configuration manquante</h2><p>Renseigne SUPABASE_URL et SUPABASE_ANON_KEY en haut du script (voir le guide d'installation).</p></div>`;
@@ -260,8 +270,10 @@ function vHome(){
 }
 function vActions(){
   const F={todo:['À faire',a=>!a.fait],late:['En retard',isLate],done:['Faites',a=>a.fait],all:['Toutes',()=>true]};
-  const l=S.actions.filter(F[S.filter][1]).sort(S.filter==='done'?(a,b)=>(b.ech||'').localeCompare(a.ech||''):byEch);
-  return `<h2>Plan d'actions</h2><div class="chips">${Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${S.filter===k?'on':''}" data-a="filt" data-id="${k}">${t} (${S.actions.filter(f).length})</button>`).join('')}</div>
+  const inSec=a=>!S.secF||a.secteur===S.secF;
+  const l=S.actions.filter(a=>F[S.filter][1](a)&&inSec(a)).sort(S.filter==='done'?(a,b)=>(b.ech||'').localeCompare(a.ech||''):byEch);
+  return `<h2>Plan d'actions</h2><div class="chips">${Object.entries(F).map(([k,[t,f]])=>`<button class="chip ${S.filter===k?'on':''}" data-a="filt" data-id="${k}">${t} (${S.actions.filter(a=>f(a)&&inSec(a)).length})</button>`).join('')}</div>
+  ${S.secteurs.length?`<select id="secf" class="secf" aria-label="Filtrer par secteur"><option value="">Tous les secteurs</option>${S.secteurs.map(x=>`<option value="${esc(x.nom)}" ${x.nom===S.secF?'selected':''}>${esc(x.nom)}</option>`).join('')}</select>`:''}
   <div class="card">${l.length?l.map(rowAct).join(''):'<div class="empty">Rien ici.</div>'}</div>`;
 }
 const weekStart=off=>{const d=pd(today);return add(d,-((d.getDay()+6)%7)+off*7)};
@@ -295,7 +307,10 @@ function vEquipe(){
   const l=S.membres.slice().sort((a,b)=>(b.admin-a.admin)||(a.nom||a.email).localeCompare(b.nom||b.email,'fr'));
   return `<h2>Équipe</h2><p class="m" style="margin-top:-4px">Seules ces personnes ont accès à l'outil. Les administrateurs peuvent ajouter, modifier ou retirer des membres.</p>
   <div class="card">${l.length?l.map(m=>`<div class="mb" data-a="emb" data-id="${esc(m.email)}"><div class="av">${esc((m.nom||m.email).trim()[0]||'?')}</div><div><div class="t">${esc(m.nom||'Sans nom')}${m.admin?'<span class="tag x">Admin</span>':''}</div><div class="m">${esc(m.email)}</div></div></div>`).join(''):'<div class="empty">Aucun membre.</div>'}</div>
-  <p class="m">${plural(l.length,'membre')} · ${plural(l.filter(m=>m.admin).length,'administrateur')}</p>`;
+  <p class="m">${plural(l.length,'membre')} · ${plural(l.filter(m=>m.admin).length,'administrateur')}</p>
+  <h2>Secteurs de la station</h2><p class="m" style="margin-top:-4px">Proposés dans chaque action et utilisables comme filtre dans le plan d'actions.</p>
+  <div class="card">${S.secteurs.length?S.secteurs.map(x=>`<div class="sr"><span>${esc(x.nom)}</span><button class="danger" data-a="delsec" data-id="${esc(x.id)}" aria-label="Supprimer le secteur ${esc(x.nom)}">Supprimer</button></div>`).join(''):'<div class="empty">Aucun secteur pour l\'instant.</div>'}
+  <div class="row"><input id="nsec" placeholder="Nouveau secteur (ex. : Glacier)" style="flex:2 1 180px"><button class="p" data-a="addsec">Ajouter</button></div></div>`;
 }
 function vCR(){
   const l=S.cr.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -328,10 +343,11 @@ function sheetAction(a){
   <label for="f-t">Quoi ?</label><textarea id="f-t" style="min-height:64px">${esc(a?.titre)}</textarea>
   <div class="two"><div><label for="f-r">Qui ?</label><input id="f-r" list="names" value="${esc(a?.resp)}" autocomplete="off"></div>
   <div><label for="f-e">Pour quand ?</label><input id="f-e" type="date" value="${esc(a?.ech)}"></div></div>${dl()}
+  <label for="f-s">Secteur</label><select id="f-s">${secOpts(a?.secteur)}</select>
   <div class="row"><button class="p" id="sv">Enregistrer</button>${a?'<button class="danger" id="del">Supprimer</button>':''}<button id="cx">Fermer</button></div>`,()=>{
     sh.querySelector('#cx').onclick=close;
     sh.querySelector('#sv').onclick=async()=>{const t=val('f-t');if(!t){toast("Décris l'action.");return}
-      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null};
+      const row={titre:t,resp:val('f-r')||null,ech:val('f-e')||null,secteur:val('f-s')||null};
       if(await w(()=>a?T('actions').update(row).eq('id',a.id):T('actions').insert({...row,fait:false}),'Action enregistrée'))close()};
     confirmBtn(sh.querySelector('#del'),'Confirmer la suppression',async()=>{if(await w(()=>T('actions').delete().eq('id',a.id),'Action supprimée'))close()});
   });
@@ -364,7 +380,7 @@ function crText(c){
   const acts=S.actions.filter(a=>a.crId===c.id);
   let t=`*Réunion Skisafe – ${fd(c.date,LONG)}*\n`;if(c.presents)t+=`Présents : ${c.presents}\n`;
   for(const [k,l] of [['semaine','Semaine écoulée'],['avenir','À venir'],['consignes','Consignes / divers']])if(c[k])t+=`\n*${l}*\n${c[k]}\n`;
-  if(acts.length)t+='\n*Actions*\n'+acts.map(a=>`• ${a.titre} → ${a.resp||'à désigner'}${a.ech?' (avant le '+fd(a.ech,{day:'numeric',month:'short'})+')':''}`).join('\n');
+  if(acts.length)t+='\n*Actions*\n'+acts.map(a=>`• ${a.secteur?'['+a.secteur+'] ':''}${a.titre} → ${a.resp||'à désigner'}${a.ech?' (avant le '+fd(a.ech,{day:'numeric',month:'short'})+')':''}`).join('\n');
   return t.trim();
 }
 function sheetViewCR(c){
@@ -381,12 +397,26 @@ function sheetViewCR(c){
     confirmBtn(sh.querySelector('#del'),'Confirmer (les actions restent)',async()=>{if(await w(()=>T('cr').delete().eq('id',c.id),'Compte rendu supprimé'))close()});
   });
 }
-const mini=(x={})=>`<div class="mini"><input class="na-t" placeholder="Action à mener" value="${esc(x.titre)}"><div class="two" style="margin-top:6px"><input class="na-r" list="names" placeholder="Qui ?" autocomplete="off" value="${esc(x.resp)}"><input class="na-e" type="date" aria-label="Échéance" value="${esc(x.ech)}"></div></div>`;
+const mini=(x={})=>`<div class="mini"><input class="na-t" placeholder="Action à mener" value="${esc(x.titre)}"><div class="two" style="margin-top:6px"><input class="na-r" list="names" placeholder="Qui ?" autocomplete="off" value="${esc(x.resp)}"><input class="na-e" type="date" aria-label="Échéance" value="${esc(x.ech)}"></div>${S.secteurs.length?`<select class="na-s" style="margin-top:6px" aria-label="Secteur">${secOpts(x.secteur)}</select>`:''}</div>`;
+function splitPres(txt){
+  const T=team(),parts=String(txt||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),on=new Set(),autres=[];
+  const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  for(const p of parts){const n=norm(p);const hit=T.find(t=>norm(t)===n)||T.filter(t=>norm(t).split(/\s+/)[0]===n).length===1&&T.find(t=>norm(t).split(/\s+/)[0]===n);hit?on.add(hit):autres.push(p)}
+  return {on,autres:autres.join(', ')};
+}
+function presWidget(txt){
+  const T=team(),{on,autres}=splitPres(txt);
+  const box=T.length?`<div class="pl">${T.map((t,i)=>`<label class="chk"><input type="checkbox" class="pr" value="${esc(t)}" ${on.has(t)?'checked':''}> ${esc(t)}</label>`).join('')}<div class="row" style="margin-top:8px"><button type="button" data-a="prall">Tout cocher</button><button type="button" data-a="prnone">Tout décocher</button></div></div>`:'<p class="m">Aucun membre dans l\'équipe pour l\'instant.</p>';
+  return `<details class="pres" ${T.length&&!on.size?'':''}><summary><span>Présents</span> <b id="prc">${on.size?on.size+' coché'+(on.size>1?'s':''):'à cocher'}</b></summary>${box}</details>
+  <label for="f-p2">Autres présents (hors équipe)</label><input id="f-p2" value="${esc(autres)}" placeholder="Ex. : gendarme PGHM, chef de secteur…">`;
+}
+function readPres(){return [...[...sh.querySelectorAll('.pr:checked')].map(x=>x.value),...sh.querySelector('#f-p2').value.split(/[,;]+/).map(x=>x.trim()).filter(Boolean)].join(', ')}
 function sheetCR(c,pre){
   const src=c||pre||{};
   const acts=pre?.actions?.length?pre.actions:[{}];
   open(`<h2>${c?'Modifier le compte rendu':pre?'Compte rendu proposé par l\'IA':'Compte rendu'}</h2>${pre?'<p class="m">Relis et corrige avant d\'enregistrer.</p>':''}
-  <div class="two"><div><label for="f-d">Réunion du</label><input id="f-d" type="date" value="${esc(src.date||crDate())}"></div><div><label for="f-p">Présents</label><input id="f-p" value="${esc(src.presents)}" placeholder="Noms"></div></div>
+  <label for="f-d">Réunion du</label><input id="f-d" type="date" value="${esc(src.date||crDate())}">
+  ${presWidget(src.presents)}
   <label for="f-s">Ce qui s'est passé cette semaine</label><textarea id="f-s" placeholder="Interventions, incidents, fermetures de pistes…">${esc(src.semaine)}</textarea>
   <label for="f-a">Événements à venir</label><textarea id="f-a" placeholder="Courses, exercices, renforts…">${esc(src.avenir)}</textarea>
   <label for="f-c">Consignes / divers</label><textarea id="f-c" style="min-height:64px">${esc(src.consignes)}</textarea>
@@ -395,9 +425,9 @@ function sheetCR(c,pre){
     sh.querySelector('#cx').onclick=close;
     sh.querySelector('#na').onclick=()=>sh.querySelector('#nas').insertAdjacentHTML('beforeend',mini());
     sh.querySelector('#sv').onclick=async e=>{const b=e.currentTarget;if(b.disabled)return;
-      const row={date:val('f-d')||today,presents:val('f-p'),semaine:val('f-s'),avenir:val('f-a'),consignes:val('f-c')};
+      const row={date:val('f-d')||today,presents:readPres(),semaine:val('f-s'),avenir:val('f-a'),consignes:val('f-c')};
       if(pre?.transcription)row.transcription=pre.transcription;
-      const na=[...sh.querySelectorAll('.mini')].map(m=>({titre:m.querySelector('.na-t').value.trim(),resp:m.querySelector('.na-r').value.trim()||null,ech:m.querySelector('.na-e').value||null})).filter(x=>x.titre);
+      const na=[...sh.querySelectorAll('.mini')].map(m=>({titre:m.querySelector('.na-t').value.trim(),resp:m.querySelector('.na-r').value.trim()||null,ech:m.querySelector('.na-e').value||null,secteur:m.querySelector('.na-s')?.value||null})).filter(x=>x.titre);
       b.disabled=true;
       const saved=await w(()=>c?T('cr').update(row).eq('id',c.id).select().single():T('cr').insert(row).select().single());
       if(saved&&na.length)await w(()=>T('actions').insert(na.map(x=>({...x,fait:false,cr_id:saved.id}))));
@@ -528,9 +558,14 @@ document.addEventListener('click',async e=>{
   else if(a==='wprev'||a==='wnext'||a==='wnow'){e.preventDefault();S.wOff=a==='wnow'?0:S.wOff+(a==='wnext'?1:-1);render()}
   else if(a==='emb'){const m=S.membres.find(y=>y.email===id);m&&sheetMembre(m)}
   else if(a==='newmb')sheetMembre();
+  else if(a==='prall'||a==='prnone'){sh.querySelectorAll('.pr').forEach(x=>x.checked=a==='prall');updPres()}
+  else if(a==='addsec'){const n=$('#nsec').value.trim();if(!n){toast('Tape le nom du secteur.');return}if(S.secteurs.some(x=>x.nom.toLowerCase()===n.toLowerCase())){toast('Ce secteur existe déjà.');return}if(await w(()=>T('secteurs').insert({nom:n}),'Secteur ajouté'))$('#nsec').value=''}
+  else if(a==='delsec'){if(!el.dataset.c){el.dataset.c=1;el.textContent='Confirmer';return}await w(()=>T('secteurs').delete().eq('id',id),'Secteur supprimé')}
 });
 $('#adm').onclick=()=>{location.hash='equipe'};
 $('#lo').onclick=async()=>{await sb.auth.signOut();S.user=null;render()};
+function updPres(){const n=sh.querySelectorAll('.pr:checked').length,b=sh.querySelector('#prc');if(b)b.textContent=n?n+' coché'+(n>1?'s':''):'à cocher'}
+document.addEventListener('change',e=>{if(e.target.classList?.contains('pr'))updPres();if(e.target.id==='secf'){S.secF=e.target.value;render()}});
 addEventListener('hashchange',()=>{if(ov.classList.contains('on'))close();render();scrollTo(0,0)});
 let tx=null,ty=null;
 document.addEventListener('touchstart',e=>{if(e.target.closest('#wk')){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
