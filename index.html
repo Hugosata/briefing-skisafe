@@ -657,7 +657,7 @@ function sheetSignature(o={}){
 const APP_URL=location.origin+location.pathname;
 async function callMembres(body){
   const {data,error}=await sb.functions.invoke('membres',{body});
-  if(error){let m='';try{m=(await error.context?.json())?.error}catch{}throw new Error(m||'Service indisponible, réessaie.')}
+  if(error){let m='',st=error.context?.status;try{const j=await error.context?.json();m=j?.error||j?.message||j?.msg}catch{}throw new Error((m||'Service indisponible')+(st?` (code ${st})`:''))}
   return data;
 }
 function sheetMembre(m){
@@ -739,10 +739,10 @@ addEventListener('beforeunload',e=>{if(S.rec?.mr?.state==='recording'){e.prevent
 async function generer(go,rs){
   if(!S.audio)return;go.disabled=true;
   rs.innerHTML='<div class="spin"></div>Transcription puis rédaction… compter 1 à 3 minutes. Garde l\'appli ouverte.';
-  const fd=new FormData();fd.append('audio',S.audio.blob,S.audio.name);fd.append('date',crDate());fd.append('noms',JSON.stringify(names()));
+  const fd=new FormData();fd.append('audio',S.audio.blob,S.audio.name);fd.append('date',crDate());fd.append('noms',JSON.stringify(names()));fd.append('secteurs',JSON.stringify(S.secteurs.map(x=>x.nom)));
   try{
     const {data,error}=await sb.functions.invoke('compte-rendu',{body:fd});
-    if(error){let m='';try{m=(await error.context?.json())?.error}catch{}throw new Error(m||error.message)}
+    if(error){let m='',st=error.context?.status;try{const j=await error.context?.json();m=j?.error||j?.message||j?.msg}catch{}throw new Error((m||error.message)+(st?` (code ${st}${st===404?' : fonction compte-rendu introuvable':st===401?' : désactive Verify JWT':''})`:''))}
     if(!data?.cr)throw new Error('Réponse vide');
     sheetCR(null,{...data.cr,date:data.cr.date||crDate(),transcription:data.transcription});
   }catch(e){go.disabled=false;rs.textContent='Échec : '+(e.message||'erreur inconnue')+'. Réessaie, ou sauvegarde l\'audio.';showSave()}
